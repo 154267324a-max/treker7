@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Трекер 7 класс • Telegram Mini App</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #f3f5f9;
+    --card: #ffffff;
+    --text: #1a202c;
+    --subtext: #64748b;
+    --border: #e2e8f0;
+    --accent-school: #3b82f6;
+    --accent-clean: #10b981;
+    --input-bg: #f8fafc;
+    --hover: #f1f5f9;
+    --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  }
+
+  body.dark {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --subtext: #94a3b8;
+    --border: #334155;
+    --input-bg: #0f172a;
+    --hover: #283548;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    transition: background-color 0.25s, color 0.25s;
+    padding-bottom: 40px;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    padding: 16px 20px;
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+
+  .title-block h1 {
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .week-badge {
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .sync-status {
+    font-size: 12px;
+    color: var(--subtext);
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    display: inline-block;
+  }
+
+  .sync-dot.saving { background: #f59e0b; }
+  .sync-dot.error { background: #ef4444; }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: white;
+  }
+
+  .btn-secondary {
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-icon {
+    padding: 10px;
+    font-size: 16px;
+  }
+
+  /* Dashboard Stats (Rings + Chart) */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.6fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .stats-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .chart-card {
+      grid-column: span 2;
+    }
+  }
+
+  .stat-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring-wrapper {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring-svg {
+    transform: rotate(-90deg);
+    width: 110px;
+    height: 110px;
+  }
+
+  .ring-bg {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 10;
+  }
+
+  .ring-progress {
+    fill: none;
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.5s ease;
+  }
+
+  .ring-text {
+    position: absolute;
+    text-align: center;
+  }
+
+  .ring-percent {
+    font-size: 22px;
+    font-weight: 800;
+    display: block;
+  }
+
+  .ring-sub {
+    font-size: 11px;
+    color: var(--subtext);
+  }
+
+  .stat-title {
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* Weekly Bar Chart */
+  .chart-card {
+    align-items: stretch;
+    justify-content: space-between;
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .chart-header span {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .bars-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 105px;
+    padding-top: 10px;
+    gap: 10px;
+  }
+
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .bar-track {
+    width: 100%;
+    max-width: 36px;
+    height: 75px;
+    background: var(--input-bg);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .bar-fill-clean {
+    background: var(--accent-clean);
+    width: 100%;
+    transition: height 0.4s ease;
+  }
+
+  .bar-fill-school {
+    background: var(--accent-school);
+    width: 100%;
+    transition: height 0.4s ease;
+  }
+
+  .bar-label {
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 6px;
+    color: var(--subtext);
+  }
+
+  .bar-col.active .bar-label {
+    color: var(--accent-school);
+  }
+
+  /* Day Tabs */
+  .day-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .day-tab {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+
+  .day-tab.active {
+    background: var(--accent-school);
+    color: #fff;
+    border-color: var(--accent-school);
+    transform: translateY(-2px);
+  }
+
+  .day-tab-name {
+    font-size: 14px;
+    font-weight: 800;
+    display: block;
+  }
+
+  .day-tab-count {
+    font-size: 11px;
+    opacity: 0.85;
+    margin-top: 2px;
+    display: block;
+  }
+
+  /* Main Columns */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .panel-title {
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Task Rows */
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--input-bg);
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+
+  .task-item.done {
+    opacity: 0.72;
+  }
+
+  .task-item.done.school-item {
+    border-color: rgba(59, 130, 246, 0.4);
+    background: rgba(59, 130, 246, 0.06);
+  }
+
+  .task-item.done.clean-item {
+    border-color: rgba(16, 185, 129, 0.4);
+    background: rgba(16, 185, 129, 0.06);
+  }
+
+  .checkbox-btn {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    border-radius: 9px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    color: transparent;
+    transition: all 0.15s;
+  }
+
+  .school-item.done .checkbox-btn {
+    background: var(--accent-school);
+    border-color: var(--accent-school);
+    color: #fff;
+  }
+
+  .clean-item.done .checkbox-btn {
+    background: var(--accent-clean);
+    border-color: var(--accent-clean);
+    color: #fff;
+  }
+
+  .lesson-inputs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .input-subject {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    width: 100%;
+    outline: none;
+  }
+
+  .input-hw {
+    background: transparent;
+    border: none;
+    color: var(--subtext);
+    font-size: 13px;
+    width: 100%;
+    outline: none;
+  }
+
+  .task-item.done .input-subject,
+  .task-item.done .input-hw {
+    text-decoration: line-through;
+  }
+
+  .del-btn {
+    background: transparent;
+    border: none;
+    color: var(--subtext);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    opacity: 0.6;
+  }
+
+  .del-btn:hover {
+    opacity: 1;
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+  }
+
+  .add-btn {
+    margin-top: 12px;
+    width: 100%;
+    padding: 11px;
+    border-radius: 12px;
+    border: 1px dashed var(--border);
+    background: transparent;
+    color: var(--subtext);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .add-btn:hover {
+    border-color: var(--accent-school);
+    color: var(--accent-school);
+    background: rgba(59, 130, 246, 0.05);
+  }
+
+  /* Modal for Cloud Sync */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+    max-width: 440px;
+    width: 100%;
+    border: 1px solid var(--border);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .modal h2 {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+
+  .modal p {
+    font-size: 13px;
+    color: var(--subtext);
+    line-height: 1.45;
+    margin-bottom: 14px;
+  }
+
+  .field-group {
+    margin-bottom: 12px;
+  }
+
+  .field-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .field-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="title-block">
+      <h1>📚 Трекер 7 класс <span class="week-badge" id="weekBadge">Неделя 1</span></h1>
+      <div class="sync-status">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">Сохранено локально</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="nextWeek()">➡️ Следующая неделя</button>
+      <button class="btn btn-secondary" onclick="openCloudModal()">☁️ Облако (ПК+Тел)</button>
+      <button class="btn btn-secondary btn-icon" onclick="toggleTheme()" title="Сменить тему">🌓</button>
+    </div>
+  </div>
+
+  <!-- Stats Dashboard -->
+  <div class="stats-grid">
+    <!-- School Ring -->
+    <div class="stat-card">
+      <div class="ring-wrapper">
+        <svg class="ring-svg" viewBox="0 0 110 110">
+          <circle class="ring-bg" cx="55" cy="55" r="45"></circle>
+          <circle class="ring-progress" id="schoolRing" cx="55" cy="55" r="45" stroke="#3b82f6" stroke-dasharray="282.7" stroke-dashoffset="282.7"></circle>
+        </svg>
+        <div class="ring-text">
+          <span class="ring-percent" id="schoolPercent">0%</span>
+          <span class="ring-sub" id="schoolCount">0/0</span>
+        </div>
+      </div>
+      <div class="stat-title" style="color: #3b82f6;">🎓 Учёба (Пн–Пт)</div>
+    </div>
+
+    <!-- Cleaning Ring -->
+    <div class="stat-card">
+      <div class="ring-wrapper">
+        <svg class="ring-svg" viewBox="0 0 110 110">
+          <circle class="ring-bg" cx="55" cy="55" r="45"></circle>
+          <circle class="ring-progress" id="cleanRing" cx="55" cy="55" r="45" stroke="#10b981" stroke-dasharray="282.7" stroke-dashoffset="282.7"></circle>
+        </svg>
+        <div class="ring-text">
+          <span class="ring-percent" id="cleanPercent">0%</span>
+          <span class="ring-sub" id="cleanCount">0/0</span>
+        </div>
+      </div>
+      <div class="stat-title" style="color: #10b981;">🧹 Уборка (Пн–Пт)</div>
+    </div>
+
+    <!-- Weekly Chart -->
+    <div class="stat-card chart-card">
+      <div class="chart-header">
+        <span>📊 Прогресс по дням недели</span>
+        <span style="font-size: 12px; color: var(--subtext);" id="totalWeekText">0% за неделю</span>
+      </div>
+      <div class="bars-container" id="barsContainer"></div>
+    </div>
+  </div>
+
+  <!-- Day Tabs -->
+  <div class="day-tabs" id="dayTabs"></div>
+
+  <!-- Main Columns -->
+  <div class="main-grid">
+    <!-- School Schedule & Homework -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">📖 Расписание и ДЗ (<span id="currentDayLabel">Понедельник</span>)</div>
+      </div>
+      <div class="task-list" id="schoolList"></div>
+      <button class="add-btn" onclick="addLesson()">+ Добавить урок</button>
+    </div>
+
+    <!-- Cleaning & Room Order -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">✨ Уборка и порядок</div>
+      </div>
+      <div class="task-list" id="cleanList"></div>
+      <button class="add-btn" onclick="addCleanTask()">+ Добавить дело по дому</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cloud Sync Modal -->
+<div class="modal-overlay" id="cloudModal">
+  <div class="modal">
+    <h2>☁️ Облачная синхронизация (JSONBin)</h2>
+    <p>Чтобы уроки и галочки сами обновлялись между телефоном и компьютером, вставь бесплатный ключ с сайта <b>jsonbin.io</b> (или оставь пустым, если пользуешься на одном устройстве).</p>
+    <div class="field-group">
+      <label>API Master Key (с jsonbin.io)</label>
+      <input type="password" id="apiKeyInput" placeholder="$2a$10$...">
+    </div>
+    <div class="field-group">
+      <label>Bin ID (оставь пустым при первом запуске — создастся сам)</label>
+      <input type="text" id="binIdInput" placeholder="6745abc123...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeCloudModal()">Закрыть</button>
+      <button class="btn btn-primary" onclick="saveCloudSettings()">Сохранить и синхронизировать</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DAYS = [
+    { key: 'mon', short: 'Пн', full: 'Понедельник' },
+    { key: 'tue', short: 'Вт', full: 'Вторник' },
+    { key: 'wed', short: 'Ср', full: 'Среда' },
+    { key: 'thu', short: 'Чт', full: 'Четверг' },
+    { key: 'fri', short: 'Пт', full: 'Пятница' }
+  ];
+
+  const DEFAULT_CLEAN = [
+    { text: 'Заправить кровать утром', done: false },
+    { text: 'Убрать вещи со стола и стула', done: false },
+    { text: 'Вынести посуду на кухню', done: false },
+    { text: 'Собрать рюкзак на завтра', done: false }
+  ];
+
+  const DEFAULT_SCHEDULE = {
+    mon: [
+      { subject: 'Алгебра', hw: '', done: false },
+      { subject: 'Русский язык', hw: '', done: false },
+      { subject: 'История', hw: '', done: false },
+      { subject: 'Английский язык', hw: '', done: false },
+      { subject: 'Биология', hw: '', done: false }
+    ],
+    tue: [
+      { subject: 'Геометрия', hw: '', done: false },
+      { subject: 'Литература', hw: '', done: false },
+      { subject: 'Физика', hw: '', done: false },
+      { subject: 'География', hw: '', done: false },
+      { subject: 'Информатика', hw: '', done: false }
+    ],
+    wed: [
+      { subject: 'Алгебра', hw: '', done: false },
+      { subject: 'Русский язык', hw: '', done: false },
+      { subject: 'Обществознание', hw: '', done: false },
+      { subject: 'Английский язык', hw: '', done: false },
+      { subject: 'Физкультура', hw: '', done: false }
+    ],
+    thu: [
+      { subject: 'Геометрия', hw: '', done: false },
+      { subject: 'Физика', hw: '', done: false },
+      { subject: 'История', hw: '', done: false },
+      { subject: 'Биология', hw: '', done: false },
+      { subject: 'Литература', hw: '', done: false }
+    ],
+    fri: [
+      { subject: 'Алгебра', hw: '', done: false },
+      { subject: 'Русский язык', hw: '', done: false },
+      { subject: 'География', hw: '', done: false },
+      { subject: 'Английский язык', hw: '', done: false },
+      { subject: 'ИЗО / Технология', hw: '', done: false }
+    ]
+  };
+
+  function createInitialState() {
+    const daysData = {};
+    DAYS.forEach(d => {
+      daysData[d.key] = {
+        school: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE[d.key])),
+        clean: JSON.parse(JSON.stringify(DEFAULT_CLEAN))
+      };
+    });
+    return {
+      week: 1,
+      days: daysData,
+      updatedAt: Date.now()
+    };
+  }
+
+  let state = JSON.parse(localStorage.getItem('treker7_state')) || createInitialState();
+  let currentDay = 'mon';
+  let saveTimeout = null;
+
+  // Telegram WebApp integration
+  if (window.Telegram && window.Telegram.WebApp) {
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    if (tg.colorScheme === 'dark' && !localStorage.getItem('treker7_theme')) {
+      document.body.classList.add('dark');
+    }
+  }
+
+  // Auto-select today (Mon-Fri)
+  const jsDay = new Date().getDay(); // 1=Mon ... 5=Fri
+  if (jsDay >= 1 && jsDay <= 5) {
+    currentDay = DAYS[jsDay - 1].key;
+  }
+
+  // Theme setup
+  if (localStorage.getItem('treker7_theme') === 'dark') {
+    document.body.classList.add('dark');
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+    localStorage.setItem('treker7_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+  }
+
+  function setSyncStatus(status, text) {
+    const dot = document.getElementById('syncDot');
+    const label = document.getElementById('syncText');
+    dot.className = 'sync-dot ' + status;
+    label.textContent = text;
+  }
+
+  function saveState() {
+    state.updatedAt = Date.now();
+    localStorage.setItem('treker7_state', JSON.stringify(state));
+    setSyncStatus('saving', 'Сохранение...');
+
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(() => {
+      syncToCloud();
+    }, 800);
+  }
+
+  async function syncToCloud() {
+    const apiKey = localStorage.getItem('treker7_apikey');
+    let binId = localStorage.getItem('treker7_binid');
+
+    if (!apiKey) {
+      const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      setSyncStatus('', 'Сохранено на устройстве (' + time + ')');
+      return;
+    }
+
+    try {
+      if (!binId) {
+        const res = await fetch('https://api.jsonbin.io/v3/b', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': apiKey,
+            'X-Bin-Name': 'Treker7Klass'
+          },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error('Ошибка создания облака');
+        const data = await res.json();
+        binId = data.metadata.id;
+        localStorage.setItem('treker7_binid', binId);
+        document.getElementById('binIdInput').value = binId;
+      } else {
+        const res = await fetch('https://api.jsonbin.io/v3/b/' + binId, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': apiKey
+          },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error('Ошибка записи в облако');
+      }
+      const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      setSyncStatus('', '☁️ В облаке (' + time + ')');
+    } catch (e) {
+      setSyncStatus('error', 'Ошибка облака (сохранено локально)');
+    }
+  }
+
+  async function loadFromCloud() {
+    const apiKey = localStorage.getItem('treker7_apikey');
+    const binId = localStorage.getItem('treker7_binid');
+    if (!apiKey || !binId) return;
+
+    setSyncStatus('saving', 'Загрузка из облака...');
+    try {
+      const res = await fetch('https://api.jsonbin.io/v3/b/' + binId + '/latest', {
+        headers: { 'X-Master-Key': apiKey }
+      });
+      if (!res.ok) throw new Error('Ошибка загрузки');
+      const data = await res.json();
+      if (data.record && data.record.days) {
+        state = data.record;
+        localStorage.setItem('treker7_state', JSON.stringify(state));
+        renderAll();
+      }
+      const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      setSyncStatus('', '☁️ Синхронизировано (' + time + ')');
+    } catch (e) {
+      setSyncStatus('error', 'Не удалось загрузить из облака');
+    }
+  }
+
+  function openCloudModal() {
+    document.getElementById('apiKeyInput').value = localStorage.getItem('treker7_apikey') || '';
+    document.getElementById('binIdInput').value = localStorage.getItem('treker7_binid') || '';
+    document.getElementById('cloudModal').classList.add('open');
+  }
+
+  function closeCloudModal() {
+    document.getElementById('cloudModal').classList.remove('open');
+  }
+
+  async function saveCloudSettings() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    const bin = document.getElementById('binIdInput').value.trim();
+    if (key) localStorage.setItem('treker7_apikey', key);
+    else localStorage.removeItem('treker7_apikey');
+
+    if (bin) localStorage.setItem('treker7_binid', bin);
+    else localStorage.removeItem('treker7_binid');
+
+    closeCloudModal();
+    if (key && bin) {
+      await loadFromCloud();
+    } else if (key && !bin) {
+      await syncToCloud();
+    } else {
+      setSyncStatus('', 'Сохранено локально');
+    }
+  }
+
+  function nextWeek() {
+    if (!confirm('Перейти на следующую неделю? Расписание уроков и дела по уборке останутся, а старое ДЗ и галочки очистятся.')) return;
+    state.week = (state.week || 1) + 1;
+    DAYS.forEach(d => {
+      state.days[d.key].school.forEach(item => {
+        item.hw = '';
+        item.done = false;
+      });
+      state.days[d.key].clean.forEach(item => {
+        item.done = false;
+      });
+    });
+    saveState();
+    renderAll();
+  }
+
+  function selectDay(dayKey) {
+    currentDay = dayKey;
+    renderAll();
+  }
+
+  function toggleSchool(index) {
+    const item = state.days[currentDay].school[index];
+    item.done = !item.done;
+    saveState();
+    renderAll();
+  }
+
+  function updateSubject(index, val) {
+    state.days[currentDay].school[index].subject = val;
+    saveState();
+  }
+
+  function updateHw(index, val) {
+    state.days[currentDay].school[index].hw = val;
+    saveState();
+  }
+
+  function addLesson() {
+    state.days[currentDay].school.push({ subject: 'Новый урок', hw: '', done: false });
+    saveState();
+    renderAll();
+  }
+
+  function deleteLesson(index) {
+    state.days[currentDay].school.splice(index, 1);
+    saveState();
+    renderAll();
+  }
+
+  function toggleClean(index) {
+    const item = state.days[currentDay].clean[index];
+    item.done = !item.done;
+    saveState();
+    renderAll();
+  }
+
+  function updateCleanText(index, val) {
+    state.days[currentDay].clean[index].text = val;
+    saveState();
+  }
+
+  function addCleanTask() {
+    state.days[currentDay].clean.push({ text: 'Новое дело по уборке', done: false });
+    saveState();
+    renderAll();
+  }
+
+  function deleteCleanTask(index) {
+    state.days[currentDay].clean.splice(index, 1);
+    saveState();
+    renderAll();
+  }
+
+  function updateStats() {
+    let schoolTotal = 0, schoolDone = 0;
+    let cleanTotal = 0, cleanDone = 0;
+
+    const barsContainer = document.getElementById('barsContainer');
+    barsContainer.innerHTML = '';
+
+    DAYS.forEach(d => {
+      const sList = state.days[d.key].school;
+      const cList = state.days[d.key].clean;
+
+      const sDoneDay = sList.filter(i => i.done).length;
+      const cDoneDay = cList.filter(i => i.done).length;
+
+      schoolTotal += sList.length;
+      schoolDone += sDoneDay;
+      cleanTotal += cList.length;
+      cleanDone += cDoneDay;
+
+      const dayTotal = sList.length + cList.length;
+      const sPct = dayTotal ? (sDoneDay / dayTotal) * 100 : 0;
+      const cPct = dayTotal ? (cDoneDay / dayTotal) * 100 : 0;
+
+      const col = document.createElement('div');
+      col.className = 'bar-col' + (d.key === currentDay ? ' active' : '');
+      col.innerHTML = `
+        <div class="bar-track" title="${d.full}: ${sDoneDay + cDoneDay}/${dayTotal}">
+          <div class="bar-fill-clean" style="height: ${cPct}%"></div>
+          <div class="bar-fill-school" style="height: ${sPct}%"></div>
+        </div>
+        <span class="bar-label">${d.short}</span>
+      `;
+      barsContainer.appendChild(col);
+    });
+
+    const circumference = 2 * Math.PI * 45;
+
+    const schoolPct = schoolTotal ? Math.round((schoolDone / schoolTotal) * 100) : 0;
+    document.getElementById('schoolPercent').textContent = schoolPct + '%';
+    document.getElementById('schoolCount').textContent = `${schoolDone}/${schoolTotal}`;
+    document.getElementById('schoolRing').style.strokeDashoffset = circumference - (schoolPct / 100) * circumference;
+
+    const cleanPct = cleanTotal ? Math.round((cleanDone / cleanTotal) * 100) : 0;
+    document.getElementById('cleanPercent').textContent = cleanPct + '%';
+    document.getElementById('cleanCount').textContent = `${cleanDone}/${cleanTotal}`;
+    document.getElementById('cleanRing').style.strokeDashoffset = circumference - (cleanPct / 100) * circumference;
+
+    const allTotal = schoolTotal + cleanTotal;
+    const allDone = schoolDone + cleanDone;
+    const totalPct = allTotal ? Math.round((allDone / allTotal) * 100) : 0;
+    document.getElementById('totalWeekText').textContent = `${totalPct}% за неделю (${allDone}/${allTotal})`;
+  }
+
+  function renderAll() {
+    document.getElementById('weekBadge').textContent = 'Неделя ' + (state.week || 1);
+
+    // Render Day Tabs
+    const tabsEl = document.getElementById('dayTabs');
+    tabsEl.innerHTML = '';
+    DAYS.forEach(d => {
+      const sList = state.days[d.key].school;
+      const cList = state.days[d.key].clean;
+      const done = sList.filter(i => i.done).length + cList.filter(i => i.done).length;
+      const total = sList.length + cList.length;
+
+      const tab = document.createElement('div');
+      tab.className = 'day-tab' + (d.key === currentDay ? ' active' : '');
+      tab.onclick = () => selectDay(d.key);
+      tab.innerHTML = `
+        <span class="day-tab-name">${d.short}</span>
+        <span class="day-tab-count">${done}/${total}</span>
+      `;
+      tabsEl.appendChild(tab);
+    });
+
+    const dayObj = DAYS.find(d => d.key === currentDay);
+    document.getElementById('currentDayLabel').textContent = dayObj.full;
+
+    // Render School List
+    const schoolListEl = document.getElementById('schoolList');
+    schoolListEl.innerHTML = '';
+    state.days[currentDay].school.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'task-item school-item' + (item.done ? ' done' : '');
+      row.innerHTML = `
+        <button class="checkbox-btn" onclick="toggleSchool(${idx})">✓</button>
+        <div class="lesson-inputs">
+          <input class="input-subject" type="text" value="${item.subject.replace(/"/g, '&quot;')}" placeholder="Название урока..." oninput="updateSubject(${idx}, this.value)">
+          <input class="input-hw" type="text" value="${item.hw.replace(/"/g, '&quot;')}" placeholder="Домашнее задание..." oninput="updateHw(${idx}, this.value)">
+        </div>
+        <button class="del-btn" onclick="deleteLesson(${idx})" title="Удалить">✕</button>
+      `;
+      schoolListEl.appendChild(row);
+    });
+
+    // Render Clean List
+    const cleanListEl = document.getElementById('cleanList');
+    cleanListEl.innerHTML = '';
+    state.days[currentDay].clean.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'task-item clean-item' + (item.done ? ' done' : '');
+      row.innerHTML = `
+        <button class="checkbox-btn" onclick="toggleClean(${idx})">✓</button>
+        <div class="lesson-inputs">
+          <input class="input-subject" type="text" value="${item.text.replace(/"/g, '&quot;')}" placeholder="Дело по уборке..." oninput="updateCleanText(${idx}, this.value)">
+        </div>
+        <button class="del-btn" onclick="deleteCleanTask(${idx})" title="Удалить">✕</button>
+      `;
+      cleanListEl.appendChild(row);
+    });
+
+    updateStats();
+  }
+
+  renderAll();
+  if (localStorage.getItem('treker7_apikey') && localStorage.getItem('treker7_binid')) {
+    loadFromCloud();
+  }
+</script>
+</body>
+</html>
