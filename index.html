@@ -3,975 +3,1088 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Трекер 7 класс • Учёба и Уборка</title>
+<title>Трекер 7 класс — Учёба, Уборка, План</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg: #f4f6fb;
+    --bg: #f3f5f9;
     --card: #ffffff;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --school: #3b82f6;
-    --school-light: #eff6ff;
-    --clean: #10b981;
-    --clean-light: #ecfdf5;
-    --plan: #8b5cf6;
-    --plan-light: #f5f3ff;
-    --danger: #ef4444;
-    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    --text: #111827;
+    --subtext: #6b7280;
+    --border: #d1d5db;
+    --accent-school: #2563eb;
+    --accent-school-light: #eff6ff;
+    --accent-clean: #16a34a;
+    --accent-clean-light: #f0fdf4;
+    --accent-plan: #7c3aed;
+    --accent-plan-light: #f5f3ff;
+    --bell-bg: #fef3c7;
+    --bell-border: #f59e0b;
+    --bell-text: #b45309;
+    --shadow: 0 2px 10px rgba(0,0,0,0.05);
   }
+
   body.dark {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --border: #334155;
-    --school-light: #1e3a8a;
-    --clean-light: #064e3b;
-    --plan-light: #4c1d95;
-    --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    --bg: #111827;
+    --card: #1f2937;
+    --text: #f9fafb;
+    --subtext: #9ca3af;
+    --border: #374151;
+    --accent-school: #3b82f6;
+    --accent-school-light: #1e3a8a;
+    --accent-clean: #22c55e;
+    --accent-clean-light: #14532d;
+    --accent-plan: #a78bfa;
+    --accent-plan-light: #2e1065;
+    --bell-bg: #451a03;
+    --bell-border: #d97706;
+    --bell-text: #fbbf24;
+    --shadow: 0 2px 10px rgba(0,0,0,0.3);
   }
+
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; }
   .container { max-width: 960px; margin: 0 auto; padding-bottom: 40px; }
 
+  /* Top Bar */
   .topbar {
     display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
-    background: var(--card); padding: 12px 14px; border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
+    background: var(--card); padding: 12px 14px; border-radius: 14px; box-shadow: var(--shadow); margin-bottom: 12px;
   }
-  .title-box h1 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
-  .week-badge { background: var(--school); color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 99px; font-weight: 600; }
-  .sync-status { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .top-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-
-  button {
-    border: none; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600;
-    cursor: pointer; transition: transform 0.1s, opacity 0.2s; display: inline-flex; align-items: center; gap: 5px;
+  .topbar-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
+  .week-badge {
+    background: var(--accent-school-light); color: var(--accent-school);
+    padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 700;
   }
-  button:active { transform: scale(0.97); }
-  .btn-primary { background: var(--school); color: #fff; }
-  .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
-  .btn-accent { background: linear-gradient(135deg, #6366f1, #ec4899); color: #fff; }
-  .btn-ai { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; padding: 5px 9px; font-size: 12px; }
-  .btn-sm { padding: 5px 9px; font-size: 12px; }
-
-  .dashboard { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 12px; margin-bottom: 14px; }
-  @media (max-width: 720px) { .dashboard { grid-template-columns: 1fr 1fr; } .chart-card { grid-column: span 2; } }
-  .stat-card {
-    background: var(--card); border-radius: 16px; padding: 12px; box-shadow: var(--shadow);
-    display: flex; align-items: center; gap: 12px;
+  .topbar-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: 0.15s;
   }
-  .ring-wrap { position: relative; width: 68px; height: 68px; flex-shrink: 0; }
-  .ring-wrap svg { transform: rotate(-90deg); width: 68px; height: 68px; }
-  .ring-bg { fill: none; stroke: var(--border); stroke-width: 7; }
-  .ring-fg { fill: none; stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.4s ease; }
-  .ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
-  .stat-info h3 { margin: 0 0 3px 0; font-size: 14px; }
-  .stat-info p { margin: 0; font-size: 12px; color: var(--muted); }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary { background: var(--accent-school); color: #fff; border-color: var(--accent-school); }
+  .btn-success { background: var(--accent-clean); color: #fff; border-color: var(--accent-clean); }
+  .btn-small { padding: 4px 8px; font-size: 11px; border-radius: 8px; }
 
-  .chart-card {
-    background: var(--card); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow);
-    display: flex; flex-direction: column; justify-content: space-between;
+  /* Dashboard Rings & Chart */
+  .dashboard {
+    display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 10px; margin-bottom: 12px;
   }
-  .chart-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
-  .bars { display: flex; align-items: flex-end; justify-content: space-between; height: 64px; gap: 8px; padding-top: 8px; }
-  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
-  .bar-fill { width: 100%; max-width: 32px; background: var(--school); border-radius: 6px 6px 2px 2px; min-height: 4px; transition: height 0.3s; }
-  .bar-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+  @media (max-width: 680px) {
+    .dashboard { grid-template-columns: 1fr 1fr; }
+    .chart-card { grid-column: span 2; }
+  }
+  .dash-card {
+    background: var(--card); border-radius: 14px; padding: 12px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .ring-wrap { position: relative; width: 78px; height: 78px; }
+  .ring-wrap svg { transform: rotate(-90deg); width: 78px; height: 78px; }
+  .ring-bg { fill: none; stroke: var(--border); stroke-width: 8; opacity: 0.45; }
+  .ring-prog { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.35s ease; }
+  .ring-text {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px;
+  }
+  .dash-label { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--subtext); }
 
-  .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+  /* Bar Chart */
+  .bars { display: flex; align-items: flex-end; justify-content: space-around; width: 100%; height: 78px; padding-top: 8px; gap: 6px; }
+  .bar-col { display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end; }
+  .bar-fill { width: 100%; max-width: 24px; background: var(--accent-school); border-radius: 6px 6px 0 0; min-height: 4px; transition: height 0.3s; }
+  .bar-day { font-size: 11px; font-weight: 700; color: var(--subtext); margin-top: 4px; }
+
+  /* Day Tabs */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
   .tab {
-    flex: 1; min-width: 62px; text-align: center; padding: 10px 8px; border-radius: 12px;
-    background: var(--card); color: var(--text); font-weight: 700; font-size: 13px;
-    border: 2px solid transparent; cursor: pointer; box-shadow: var(--shadow);
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 8px 4px; text-align: center; cursor: pointer; font-weight: 700; font-size: 13px;
+    transition: 0.15s;
   }
-  .tab.active { border-color: var(--school); background: var(--school-light); color: var(--school); }
-  body.dark .tab.active { color: #93c5fd; }
-  .tab small { display: block; font-size: 10px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+  .tab.active { background: var(--accent-school); color: #fff; border-color: var(--accent-school); }
+  .tab-sub { display: block; font-size: 10px; font-weight: 600; opacity: 0.8; margin-top: 2px; }
 
-  .grid-main { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; margin-bottom: 14px; }
-  @media (max-width: 760px) { .grid-main { grid-template-columns: 1fr; } }
-  .panel { background: var(--card); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); }
-  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .panel-header h2 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 6px; }
+  /* Main Grid */
+  .main-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 740px) { .main-grid { grid-template-columns: 1fr; } }
 
-  .lesson-card {
+  .section-card {
+    background: var(--card); border-radius: 14px; padding: 14px; box-shadow: var(--shadow);
+  }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+  }
+  .section-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+
+  /* Lesson Item */
+  .lesson-item {
     border: 1.5px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px;
-    background: var(--card); transition: all 0.2s;
+    background: var(--card); transition: 0.15s;
   }
-  .lesson-card.has-hw { border-color: #93c5fd; background: rgba(59, 130, 246, 0.03); }
+  .lesson-item.done { background: var(--accent-school-light); border-color: var(--accent-school); }
   .lesson-top { display: flex; align-items: center; gap: 8px; }
-  .chk-box {
-    width: 28px; height: 28px; border-radius: 8px; border: 2.5px solid #64748b;
-    background: #ffffff; display: flex; align-items: center; justify-content: center;
-    cursor: pointer; flex-shrink: 0; font-size: 16px; font-weight: 900; color: transparent;
-    transition: all 0.15s;
-  }
-  body.dark .chk-box { background: #0f172a; border-color: #94a3b8; }
-  .chk-box:hover { border-color: var(--school); transform: scale(1.05); }
-  .chk-box.done-flash { background: var(--school); border-color: var(--school); color: #fff; }
-  .chk-clean.checked { background: var(--clean); border-color: var(--clean); color: #fff; }
-  .chk-plan.checked { background: var(--plan); border-color: var(--plan); color: #fff; }
 
-  .inp-subj {
-    flex: 1; min-width: 0; border: none; background: transparent; color: var(--text);
-    font-weight: 700; font-size: 14px; padding: 4px; border-bottom: 1px dashed transparent;
+  /* High-contrast Checkbox */
+  .chk {
+    width: 24px; height: 24px; min-width: 24px; border-radius: 7px;
+    border: 2.5px solid #4b5563; background: var(--card);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: transparent; font-weight: 900; font-size: 15px; transition: 0.15s;
+    user-select: none;
   }
-  .inp-subj:focus { outline: none; border-bottom-color: var(--school); }
-  .inp-cab {
-    width: 58px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
-    border-radius: 7px; padding: 4px 6px; font-size: 12px; text-align: center; font-weight: 600;
+  body.dark .chk { border-color: #9ca3af; }
+  .chk.checked-school { background: var(--accent-school); border-color: var(--accent-school); color: #fff; }
+  .chk.checked-clean { background: var(--accent-clean); border-color: var(--accent-clean); color: #fff; }
+  .chk.checked-plan { background: var(--accent-plan); border-color: var(--accent-plan); color: #fff; }
+
+  .inp-subject {
+    flex: 1; min-width: 80px; border: none; background: transparent; color: var(--text);
+    font-weight: 700; font-size: 14px; outline: none; padding: 2px 4px; border-radius: 6px;
+  }
+  .inp-subject:focus { background: rgba(128,128,128,0.1); }
+  .done .inp-subject { text-decoration: line-through; opacity: 0.7; }
+
+  .inp-room {
+    width: 56px; flex-shrink: 0; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 7px; padding: 4px 6px; font-size: 12px; font-weight: 600; text-align: center; outline: none;
   }
   .btn-bell {
-    background: #fef3c7; color: #b45309; border: 1px solid #fcd34d;
-    padding: 5px 8px; border-radius: 8px; font-size: 13px; flex-shrink: 0;
+    background: var(--bell-bg); border: 1.5px solid var(--bell-border); color: var(--bell-text);
+    width: 30px; height: 28px; border-radius: 8px; cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
-  body.dark .btn-bell { background: #451a03; color: #fcd34d; border-color: #78350f; }
-  .btn-del { background: transparent; color: var(--muted); padding: 4px 6px; font-size: 14px; }
-  .btn-del:hover { color: var(--danger); }
+  .btn-del {
+    background: transparent; border: none; color: var(--subtext); font-size: 16px;
+    cursor: pointer; padding: 2px 5px; flex-shrink: 0;
+  }
+  .btn-del:hover { color: #ef4444; }
 
-  .lesson-hw-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; padding-left: 36px; }
+  .lesson-bottom {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding-left: 32px;
+  }
   .inp-hw {
-    flex: 1; min-width: 140px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
-    border-radius: 8px; padding: 6px 9px; font-size: 13px;
+    flex: 1; min-width: 140px; border: 1px dashed var(--border); background: transparent; color: var(--text);
+    border-radius: 8px; padding: 5px 8px; font-size: 12.5px; outline: none;
   }
-  .inp-hw:focus { outline: none; border-color: var(--school); }
-  .hw-actions { display: flex; gap: 5px; align-items: center; }
-  .photo-thumb {
-    width: 32px; height: 32px; border-radius: 6px; object-fit: cover; border: 1.5px solid var(--school);
-    cursor: pointer;
+  .inp-hw:focus { border-style: solid; border-color: var(--accent-school); }
+  .btn-ai {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border: none;
+    padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .btn-photo {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 5px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .btn-photo.has-photo {
+    background: #dcfce7; border-color: #16a34a; color: #15803d; font-weight: 700;
   }
 
-  .clean-row {
-    display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--border);
-    border-radius: 10px; margin-bottom: 7px;
+  /* Clean Item */
+  .clean-item {
+    display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--border);
+    border-radius: 11px; padding: 9px 10px; margin-bottom: 8px; background: var(--card);
   }
-  .clean-row.checked .inp-clean { text-decoration: line-through; color: var(--muted); }
-  .inp-clean { flex: 1; border: none; background: transparent; color: var(--text); font-size: 13px; font-weight: 500; }
-  .inp-clean:focus { outline: none; }
+  .clean-item.done { background: var(--accent-clean-light); border-color: var(--accent-clean); }
+  .clean-item.done .inp-subject { text-decoration: line-through; opacity: 0.7; }
 
-  .plan-row {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px;
-    border: 1px solid var(--border); border-radius: 10px; margin-bottom: 7px;
+  /* Time Planner (Fixed non-shrinking time inputs) */
+  .planner-card {
+    background: var(--card); border-radius: 14px; padding: 14px; box-shadow: var(--shadow);
   }
-  .plan-row.checked .inp-plan-title { text-decoration: line-through; color: var(--muted); }
-  .time-group { display: flex; align-items: center; gap: 4px; background: var(--bg); padding: 3px 6px; border-radius: 8px; border: 1px solid var(--border); }
-  .inp-time { border: none; background: transparent; color: var(--text); font-size: 12px; font-weight: 700; width: 54px; }
-  .inp-plan-title { flex: 1; min-width: 150px; border: none; background: transparent; color: var(--text); font-size: 13px; font-weight: 600; }
-  .inp-plan-title:focus, .inp-time:focus { outline: none; }
+  .plan-item {
+    display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--border);
+    border-radius: 11px; padding: 8px 10px; margin-bottom: 8px; background: var(--card);
+    flex-wrap: nowrap;
+  }
+  .plan-item.done { background: var(--accent-plan-light); border-color: var(--accent-plan); }
+  .plan-item.done .inp-plan-title { text-decoration: line-through; opacity: 0.7; }
 
+  .time-range {
+    display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 3px 6px;
+  }
+  .inp-time {
+    width: 68px; min-width: 68px; flex-shrink: 0; border: none; background: transparent;
+    color: var(--text); font-size: 13px; font-weight: 700; outline: none; padding: 1px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .inp-time::-webkit-calendar-picker-indicator {
+    padding: 0; margin: 0; width: 14px; height: 14px; cursor: pointer; opacity: 0.65;
+  }
+  body.dark .inp-time::-webkit-calendar-picker-indicator { filter: invert(1); }
+  .time-sep { color: var(--subtext); font-weight: 700; font-size: 12px; flex-shrink: 0; }
+
+  .inp-plan-title {
+    flex: 1; min-width: 60px; border: none; background: transparent; color: var(--text);
+    font-size: 13.5px; font-weight: 600; outline: none; padding: 2px 4px;
+  }
+
+  @media (max-width: 460px) {
+    .plan-item { flex-wrap: wrap; }
+    .inp-plan-title { flex-basis: 100%; padding-left: 32px; margin-top: 2px; }
+  }
+
+  /* Modals */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none;
-    align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
+    align-items: center; justify-content: center; padding: 14px; z-index: 100;
   }
   .modal-backdrop.open { display: flex; }
   .modal {
-    background: var(--card); color: var(--text); border-radius: 18px; padding: 18px;
-    width: 100%; max-width: 440px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto;
+    background: var(--card); color: var(--text); width: 100%; max-width: 440px;
+    border-radius: 16px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
   }
-  .modal h3 { margin: 0 0 10px 0; font-size: 17px; }
-  .modal label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
+  .modal h3 { margin: 0 0 10px; font-size: 17px; }
+  .modal label { display: block; font-size: 12px; font-weight: 700; color: var(--subtext); margin: 10px 0 4px; }
   .modal input, .modal textarea {
-    width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--bg); color: var(--text); font-size: 13px;
+    width: 100%; border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 10px; padding: 9px 11px; font-size: 13.5px; outline: none;
   }
-  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-  .wrapped-card {
-    background: linear-gradient(135deg, #1e3a8a, #7c3aed, #db2777); color: #fff;
-    border-radius: 16px; padding: 18px; text-align: center;
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; display: inline-block; }
+  .status-dot.ok { background: #22c55e; }
+  .wrapped-box {
+    background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
+    border-radius: 14px; padding: 16px; margin-top: 8px;
   }
-  .wrapped-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
-  .wrapped-box { background: rgba(255,255,255,0.15); border-radius: 12px; padding: 10px; }
-  .wrapped-num { font-size: 22px; font-weight: 900; }
-  .wrapped-lbl { font-size: 11px; opacity: 0.9; }
+  .wrapped-stat { font-size: 22px; font-weight: 900; margin: 4px 0 10px; }
+  .preview-img { max-width: 100%; max-height: 260px; border-radius: 10px; display: block; margin: 8px auto; border: 1px solid var(--border); }
 </style>
 </head>
 <body>
 <div class="container">
+  <!-- Top Bar -->
   <div class="topbar">
-    <div class="title-box">
-      <h1>📚 Трекер 7 класс <span class="week-badge" id="weekBadge">Неделя 1</span></h1>
-      <div class="sync-status" id="syncStatus">💾 Сохранено локально</div>
+    <div class="topbar-title">
+      <span>🎒 7 Класс</span>
+      <span class="week-badge" id="weekLabel">Неделя 1</span>
+      <span class="status-dot" id="syncDot" title="Статус облака"></span>
     </div>
-    <div class="top-actions">
-      <button class="btn-accent" onclick="openWrapped()">📊 Итоги недели</button>
-      <button class="btn-secondary" onclick="openCloudModal()">☁️ Облако</button>
-      <button class="btn-secondary" onclick="toggleTheme()">🌓 Тема</button>
-      <button class="btn-primary" onclick="nextWeek()">➡️ След. неделя</button>
+    <div class="topbar-actions">
+      <button class="btn" onclick="openWrapped()">📊 Итоги</button>
+      <button class="btn" onclick="openCloudModal()">☁️ Облако</button>
+      <button class="btn" onclick="toggleTheme()">🌓 Тема</button>
+      <button class="btn btn-primary" onclick="nextWeek()">➡️ След. неделя</button>
     </div>
   </div>
 
+  <!-- Dashboard -->
   <div class="dashboard">
-    <div class="stat-card">
+    <div class="dash-card">
       <div class="ring-wrap">
-        <svg><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ringSchool" stroke="#3b82f6" cx="34" cy="34" r="28" stroke-dasharray="175.9" stroke-dashoffset="175.9"/></svg>
+        <svg viewBox="0 0 80 80">
+          <circle class="ring-bg" cx="40" cy="40" r="32"></circle>
+          <circle class="ring-prog" id="ringSchool" cx="40" cy="40" r="32" stroke="var(--accent-school)" stroke-dasharray="201" stroke-dashoffset="201"></circle>
+        </svg>
         <div class="ring-text" id="pctSchool">0%</div>
       </div>
-      <div class="stat-info">
-        <h3>Учёба</h3>
-        <p id="subSchool">0 ДЗ закрыто</p>
-      </div>
+      <div class="dash-label">📚 Учёба</div>
     </div>
 
-    <div class="stat-card">
+    <div class="dash-card">
       <div class="ring-wrap">
-        <svg><circle class="ring-bg" cx="34" cy="34" r="28"/><circle class="ring-fg" id="ringClean" stroke="#10b981" cx="34" cy="34" r="28" stroke-dasharray="175.9" stroke-dashoffset="175.9"/></svg>
+        <svg viewBox="0 0 80 80">
+          <circle class="ring-bg" cx="40" cy="40" r="32"></circle>
+          <circle class="ring-prog" id="ringClean" cx="40" cy="40" r="32" stroke="var(--accent-clean)" stroke-dasharray="201" stroke-dashoffset="201"></circle>
+        </svg>
         <div class="ring-text" id="pctClean">0%</div>
       </div>
-      <div class="stat-info">
-        <h3>Уборка</h3>
-        <p id="subClean">0 из 0 дел</p>
-      </div>
+      <div class="dash-label">🧹 Уборка</div>
     </div>
 
-    <div class="chart-card">
-      <div class="chart-title">📈 Активность по дням (Пн – Пт)</div>
+    <div class="dash-card chart-card">
       <div class="bars" id="weekBars"></div>
+      <div class="dash-label">📈 Активность по дням (Пн–Пт)</div>
     </div>
   </div>
 
+  <!-- Day Tabs -->
   <div class="tabs" id="dayTabs"></div>
 
-  <div class="grid-main">
-    <div class="panel">
-      <div class="panel-header">
-        <h2>🎓 Расписание и ДЗ</h2>
-        <button class="btn-secondary btn-sm" onclick="addLesson()">+ Урок</button>
+  <!-- Main Columns -->
+  <div class="main-grid">
+    <!-- School -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">📚 Расписание и ДЗ</div>
+        <button class="btn btn-small" onclick="addLesson()">+ Урок</button>
       </div>
-      <div id="lessonsList"></div>
+      <div id="lessonList"></div>
     </div>
 
-    <div class="panel">
-      <div class="panel-header">
-        <h2>🧹 Порядок и уборка</h2>
-        <button class="btn-secondary btn-sm" onclick="addClean()">+ Дело</button>
+    <!-- Cleaning -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">🧹 Порядок и уборка</div>
+        <button class="btn btn-small" onclick="addClean()">+ Дело</button>
       </div>
       <div id="cleanList"></div>
     </div>
   </div>
 
-  <div class="panel">
-    <div class="panel-header">
-      <h2>⏰ Планер времени на день</h2>
-      <button class="btn-secondary btn-sm" onclick="addPlan()">+ Событие</button>
+  <!-- Time Planner -->
+  <div class="planner-card">
+    <div class="section-header">
+      <div class="section-title">⏰ Планер времени на день</div>
+      <button class="btn btn-small" onclick="addPlan()">+ Событие</button>
     </div>
     <div id="planList"></div>
   </div>
 </div>
 
-<!-- Модалка "Урок кончился" -->
+<!-- Hidden File Input -->
+<input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoSelected(event)">
+
+<!-- Bell Modal (Lesson Ended -> Next Lesson HW) -->
 <div class="modal-backdrop" id="bellModal">
   <div class="modal">
-    <h3>🔔 Урок кончился: <span id="bellSubjTitle"></span></h3>
-    <p style="font-size:12px; color:var(--muted); margin:0 0 8px;">Задание автоматически привяжется к ближайшему такому же предмету в твоём расписании (даже если ты переставишь уроки).</p>
-    <label>Что задали на следующий урок?</label>
-    <textarea id="bellHwText" rows="3" placeholder="Например: § 14, упр. 5 (а, б)"></textarea>
-    <label>Прикрепить фото доски или учебника (необязательно)</label>
-    <input type="file" id="bellPhotoInput" accept="image/*">
-    <div class="modal-footer">
-      <button class="btn-secondary" onclick="closeModal('bellModal')">Отмена</button>
-      <button class="btn-primary" onclick="saveBellHw()">Записать на след. урок</button>
+    <h3>🔔 Урок закончился: <span id="bellSubjectTitle"></span></h3>
+    <p style="font-size:12.5px; color:var(--subtext); margin:0 0 8px;">
+      Впиши новое ДЗ — оно автоматически запишется на ближайший следующий урок по этому предмету.
+    </p>
+    <label>Домашнее задание</label>
+    <textarea id="bellHwInput" rows="3" placeholder="Например: § 18, упр. 142 письменно"></textarea>
+    <div style="margin-top:8px; display:flex; align-items:center; gap:8px;">
+      <button class="btn btn-small" onclick="triggerBellPhoto()">📷 Прикрепить фото</button>
+      <span id="bellPhotoStatus" style="font-size:12px; color:var(--subtext);"></span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('bellModal')">Отмена</button>
+      <button class="btn btn-success" onclick="saveBellHw()">Записать на след. урок</button>
     </div>
   </div>
 </div>
 
-<!-- Модалка просмотра фото + Решить ИИ -->
+<!-- Photo Viewer & AI Modal -->
 <div class="modal-backdrop" id="photoModal">
   <div class="modal">
-    <h3>📷 Фото задания: <span id="photoSubjTitle"></span></h3>
-    <img id="photoPreviewImg" src="" style="width:100%; border-radius:12px; margin:8px 0; max-height:320px; object-fit:contain; background:#000;">
-    <p style="font-size:12px; color:var(--muted); margin:4px 0;">Нажми «Скопировать фото», затем открой Google ИИ / Lens и вставь картинку (Ctrl+V или долгий тап).</p>
-    <div class="modal-footer" style="flex-wrap:wrap; justify-content:space-between;">
-      <button class="btn-secondary" style="color:var(--danger);" onclick="deleteCurrentPhoto()">🗑 Удалить фото</button>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn-secondary" onclick="copyPhotoToClipboard()">📋 Копировать фото</button>
-        <button class="btn-ai" onclick="openGoogleLens()">✨ Решить в Google ИИ</button>
-        <button class="btn-secondary" onclick="closeModal('photoModal')">Закрыть</button>
-      </div>
+    <h3>📷 Фото задания</h3>
+    <img id="modalPhotoImg" class="preview-img" src="" alt="Фото ДЗ">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px;">
+      <button class="btn btn-primary" onclick="copyPhotoAndOpenLens()">✨ Скопировать и открыть Google ИИ</button>
+      <button class="btn" onclick="replaceCurrentPhoto()">🔄 Заменить фото</button>
+      <button class="btn" style="color:#ef4444;" onclick="deleteCurrentPhoto()">🗑 Удалить</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('photoModal')">Закрыть</button>
     </div>
   </div>
 </div>
 
-<!-- Модалка Облако -->
+<!-- Cloud Sync Modal -->
 <div class="modal-backdrop" id="cloudModal">
   <div class="modal">
-    <h3>☁️ Синхронизация (ПК + Телефон)</h3>
-    <p style="font-size:12px; color:var(--muted); margin:0 0 8px;">Вставь бесплатный ключ с <b>jsonbin.io</b>, чтобы уроки и галочки синхронизировались между устройствами.</p>
-    <label>JSONBin X-Master-Key</label>
-    <input type="password" id="cfgMasterKey" placeholder="$2a$10$...">
-    <label>JSONBin Bin ID (создастся сам на 1-м устройстве)</label>
-    <input type="text" id="cfgBinId" placeholder="Оставь пустым при первом входе">
-    <label>ImgBB API Key (по желанию — для синхронизации фото)</label>
-    <input type="password" id="cfgImgbbKey" placeholder="Ключ с api.imgbb.com">
-    <div class="modal-footer">
-      <button class="btn-secondary" onclick="closeModal('cloudModal')">Закрыть</button>
-      <button class="btn-primary" onclick="saveCloudConfig()">Сохранить и синхронизировать</button>
+    <h3>☁️ Облачная синхронизация (ПК + Телефон)</h3>
+    <label>JSONBin Master Key (для синхронизации записей)</label>
+    <input type="password" id="cfgJsonKey" placeholder="$2a$10$...">
+    <label>JSONBin ID (создастся сам, на 2-м устройстве вставь его)</label>
+    <input type="text" id="cfgJsonBin" placeholder="Оставь пустым при первом запуске">
+    <label>ImgBB API Key (необязательно — для синхронизации фото)</label>
+    <input type="password" id="cfgImgKey" placeholder="Ключ с api.imgbb.com">
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('cloudModal')">Закрыть</button>
+      <button class="btn btn-primary" onclick="saveCloudConfig()">Сохранить и синхронизировать</button>
     </div>
   </div>
 </div>
 
-<!-- Модалка Итоги недели -->
+<!-- Wrapped Modal -->
 <div class="modal-backdrop" id="wrappedModal">
   <div class="modal">
-    <div class="wrapped-card">
-      <div style="font-size:12px; text-transform:uppercase; letter-spacing:1px; opacity:0.85;">Итоги недели</div>
-      <h2 style="margin:4px 0 0; font-size:22px;" id="wrapTitle">Неделя 1</h2>
-      <div class="wrapped-grid">
-        <div class="wrapped-box">
-          <div class="wrapped-num" id="wrapSchoolDone">0</div>
-          <div class="wrapped-lbl">Домашек закрыто</div>
-        </div>
-        <div class="wrapped-box">
-          <div class="wrapped-num" id="wrapCleanPct">0%</div>
-          <div class="wrapped-lbl">Порядок и уборка</div>
-        </div>
-        <div class="wrapped-box">
-          <div class="wrapped-num" id="wrapPlanDone">0</div>
-          <div class="wrapped-lbl">Дел по времени</div>
-        </div>
-        <div class="wrapped-box">
-          <div class="wrapped-num" id="wrapBestDay">Пн</div>
-          <div class="wrapped-lbl">Лучший день</div>
-        </div>
-      </div>
-      <div style="font-size:13px; opacity:0.95;" id="wrapVerdict">Отличный старт!</div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn-primary" onclick="closeModal('wrappedModal')">Супер!</button>
+    <h3>📊 Итоги твоей недели</h3>
+    <div class="wrapped-box" id="wrappedContent"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeModal('wrappedModal')">Круто!</button>
     </div>
   </div>
 </div>
 
-<input type="file" id="hiddenRowPhotoInput" accept="image/*" style="display:none;">
-
 <script>
-const DAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'];
-const SHORT_DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
+  const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт'];
+  const DAY_FULL = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница'];
+  const STORAGE_KEY = 'treker_7klass_v2_data';
+  const CFG_KEY = 'treker_7klass_cloud_cfg';
 
-const DEFAULT_DATA = {
-  week: 1,
-  schoolDoneCount: 0,
-  dayCompleted: [0, 0, 0, 0, 0],
-  subjectStore: {}, // { "физика": { hw: "...", photo: "..." } }
-  schedule: [
-    [{ subj: 'Алгебра', cab: '204' }, { subj: 'Русский язык', cab: '301' }, { subj: 'Физика', cab: '402' }, { subj: 'История', cab: '210' }, { subj: 'Физкультура', cab: 'Зал' }],
-    [{ subj: 'Геометрия', cab: '204' }, { subj: 'Литература', cab: '301' }, { subj: 'Английский язык', cab: '108' }, { subj: 'Биология', cab: '315' }, { subj: 'География', cab: '212' }],
-    [{ subj: 'Алгебра', cab: '204' }, { subj: 'Русский язык', cab: '301' }, { subj: 'Физика', cab: '402' }, { subj: 'Обществознание', cab: '210' }, { subj: 'Информатика', cab: '112' }],
-    [{ subj: 'Геометрия', cab: '204' }, { subj: 'Английский язык', cab: '108' }, { subj: 'История', cab: '210' }, { subj: 'Биология', cab: '315' }, { subj: 'Технология', cab: '105' }],
-    [{ subj: 'Алгебра', cab: '204' }, { subj: 'Литература', cab: '301' }, { subj: 'География', cab: '212' }, { subj: 'Английский язык', cab: '108' }, { subj: 'Физкультура', cab: 'Зал' }]
-  ],
-  clean: [
-    [{ text: 'Заправить кровать утром', done: false }, { text: 'Убрать вещи со стола', done: false }, { text: 'Вынести посуду на кухню', done: false }, { text: 'Проветрить комнату', done: false }],
-    [{ text: 'Заправить кровать утром', done: false }, { text: 'Убрать вещи со стола', done: false }, { text: 'Вынести посуду на кухню', done: false }, { text: 'Проветрить комнату', done: false }],
-    [{ text: 'Заправить кровать утром', done: false }, { text: 'Убрать вещи со стола', done: false }, { text: 'Вынести мусор', done: false }, { text: 'Проветрить комнату', done: false }],
-    [{ text: 'Заправить кровать утром', done: false }, { text: 'Убрать вещи со стола', done: false }, { text: 'Вынести посуду на кухню', done: false }, { text: 'Проветрить комнату', done: false }],
-    [{ text: 'Заправить кровать утром', done: false }, { text: 'Пропылесосить в комнате', done: false }, { text: 'Разобрать рюкзак на выходные', done: false }, { text: 'Проветрить комнату', done: false }]
-  ],
-  plan: [
-    [{ start: '15:00', end: '16:00', title: 'Обед и отдых после школы', done: false }, { start: '16:00', end: '17:30', title: 'Сделать домашку', done: false }],
-    [{ start: '15:00', end: '16:00', title: 'Обед и отдых', done: false }, { start: '16:00', end: '17:30', title: 'Сделать домашку', done: false }],
-    [{ start: '15:00', end: '16:00', title: 'Обед и отдых', done: false }, { start: '16:00', end: '17:30', title: 'Сделать домашку', done: false }],
-    [{ start: '15:00', end: '16:00', title: 'Обед и отдых', done: false }, { start: '16:00', end: '17:30', title: 'Сделать домашку', done: false }],
-    [{ start: '15:00', end: '16:30', title: 'Быстрая уборка и отдых', done: false }]
-  ]
-};
-
-let state = JSON.parse(localStorage.getItem('treker7_data_v2')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
-if (!state.subjectStore) state.subjectStore = {};
-if (!state.plan) state.plan = JSON.parse(JSON.stringify(DEFAULT_DATA.plan));
-if (!state.dayCompleted) state.dayCompleted = [0, 0, 0, 0, 0];
-if (typeof state.schoolDoneCount !== 'number') state.schoolDoneCount = 0;
-
-let activeDay = new Date().getDay() - 1;
-if (activeDay < 0 || activeDay > 4) activeDay = 0;
-
-let bellTargetSubj = '';
-let activePhotoKey = '';
-let rowPhotoTargetKey = '';
-let syncTimer = null;
-
-function normSubj(s) {
-  return (s || '').trim().toLowerCase().replace(/ё/g, 'е');
-}
-
-// Миграция старых ДЗ из v2.0-v2.2 если были в строках
-state.schedule.forEach(dayArr => {
-  dayArr.forEach(item => {
-    if (item.hw && item.hw.trim()) {
-      const k = normSubj(item.subj);
-      if (k && !state.subjectStore[k]) {
-        state.subjectStore[k] = { hw: item.hw.trim(), photo: item.photo || '' };
-      }
-      delete item.hw;
-      delete item.photo;
-    }
-  });
-});
-
-// Вычисляем, в какой день и на какой индекс урока прикрепляется текущее ДЗ по каждому предмету
-function getNearestSlotMap() {
-  const map = {}; // "day_idx" -> subjKey
-  const assignedKeys = new Set();
-  // Ищем начиная с сегодняшнего activeDay, затем от 0 до activeDay-1
-  const dayOrder = [];
-  for (let i = activeDay; i < 5; i++) dayOrder.push(i);
-  for (let i = 0; i < activeDay; i++) dayOrder.push(i);
-
-  dayOrder.forEach(d => {
-    state.schedule[d].forEach((lesson, idx) => {
-      const k = normSubj(lesson.subj);
-      if (k && state.subjectStore[k] && (state.subjectStore[k].hw || state.subjectStore[k].photo) && !assignedKeys.has(k)) {
-        map[`${d}_${idx}`] = k;
-        assignedKeys.add(k);
-      }
-    });
-  });
-  return map;
-}
-
-function saveData(skipCloud = false) {
-  localStorage.setItem('treker7_data_v2', JSON.stringify(state));
-  renderStats();
-  if (!skipCloud) triggerCloudPush();
-}
-
-function renderTabs() {
-  const wrap = document.getElementById('dayTabs');
-  wrap.innerHTML = '';
-  const slotMap = getNearestSlotMap();
-  DAYS.forEach((name, idx) => {
-    let activeHwCount = 0;
-    state.schedule[idx].forEach((_, lIdx) => { if (slotMap[`${idx}_${lIdx}`]) activeHwCount++; });
-    const cleanDone = state.clean[idx].filter(c => c.done).length;
-    const div = document.createElement('div');
-    div.className = 'tab' + (idx === activeDay ? ' active' : '');
-    div.innerHTML = `${SHORT_DAYS[idx]}<small>ДЗ: ${activeHwCount} • Уб: ${cleanDone}/${state.clean[idx].length}</small>`;
-    div.onclick = () => { activeDay = idx; renderAll(); };
-    wrap.appendChild(div);
-  });
-}
-
-function renderLessons() {
-  const list = document.getElementById('lessonsList');
-  list.innerHTML = '';
-  const slotMap = getNearestSlotMap();
-  const lessons = state.schedule[activeDay];
-
-  lessons.forEach((item, idx) => {
-    const subjKey = normSubj(item.subj);
-    const isNearestSlot = slotMap[`${activeDay}_${idx}`] === subjKey && subjKey !== '';
-    const storeEntry = subjKey ? state.subjectStore[subjKey] : null;
-    const hwText = isNearestSlot && storeEntry ? (storeEntry.hw || '') : '';
-    const photoUrl = isNearestSlot && storeEntry ? (storeEntry.photo || '') : '';
-    const hasTask = Boolean(hwText || photoUrl);
-
-    const card = document.createElement('div');
-    card.className = 'lesson-card' + (hasTask ? ' has-hw' : '');
-
-    card.innerHTML = `
-      <div class="lesson-top">
-        <div class="chk-box" title="Нажми, когда сделал ДЗ — задание сотрётся" onclick="completeLessonHw(${idx}, this)">✓</div>
-        <input class="inp-subj" value="${escapeHtml(item.subj)}" placeholder="Название предмета" onchange="updateLessonSubj(${idx}, this.value)">
-        <input class="inp-cab" value="${escapeHtml(item.cab || '')}" placeholder="Каб." onchange="updateLessonCab(${idx}, this.value)">
-        <button class="btn-bell" title="Урок кончился — задать ДЗ на следующий такой же урок" onclick="openBellModal('${escapeHtml(item.subj)}')">🔔</button>
-        <button class="btn-del" title="Удалить урок" onclick="deleteLesson(${idx})">✕</button>
-      </div>
-      <div class="lesson-hw-row">
-        <input class="inp-hw" value="${escapeHtml(hwText)}" placeholder="${subjKey ? 'Домашнее задание по предмету...' : 'Сначала впиши предмет'}" onchange="updateDirectHw(${idx}, this.value)">
-        <div class="hw-actions">
-          ${photoUrl ? `<img src="${photoUrl}" class="photo-thumb" title="Открыть фото" onclick="openPhotoModal('${subjKey}')">` : ''}
-          <button class="btn-secondary btn-sm" title="Прикрепить фото" onclick="triggerRowPhoto(${idx})">📷</button>
-          <button class="btn-ai" title="Решить с помощью Google ИИ" onclick="solveWithAi(${idx})">✨ Решить</button>
-        </div>
-      </div>
-    `;
-    list.appendChild(card);
-  });
-}
-
-function updateLessonSubj(idx, val) {
-  state.schedule[activeDay][idx].subj = val.trim();
-  saveData();
-  renderAll();
-}
-
-function updateLessonCab(idx, val) {
-  state.schedule[activeDay][idx].cab = val.trim();
-  saveData();
-}
-
-function updateDirectHw(idx, val) {
-  const subj = state.schedule[activeDay][idx].subj;
-  const k = normSubj(subj);
-  if (!k) return;
-  if (!state.subjectStore[k]) state.subjectStore[k] = { hw: '', photo: '' };
-  state.subjectStore[k].hw = val.trim();
-  if (!state.subjectStore[k].hw && !state.subjectStore[k].photo) delete state.subjectStore[k];
-  saveData();
-  renderAll();
-}
-
-function completeLessonHw(idx, el) {
-  const subj = state.schedule[activeDay][idx].subj;
-  const k = normSubj(subj);
-  el.classList.add('done-flash');
-  state.schoolDoneCount = (state.schoolDoneCount || 0) + 1;
-  state.dayCompleted[activeDay] = (state.dayCompleted[activeDay] || 0) + 1;
-  if (k && state.subjectStore[k]) {
-    delete state.subjectStore[k];
-  }
-  setTimeout(() => {
-    saveData();
-    renderAll();
-  }, 220);
-}
-
-function addLesson() {
-  state.schedule[activeDay].push({ subj: 'Новый предмет', cab: '' });
-  saveData();
-  renderAll();
-}
-
-function deleteLesson(idx) {
-  state.schedule[activeDay].splice(idx, 1);
-  saveData();
-  renderAll();
-}
-
-// Уборка
-function renderClean() {
-  const list = document.getElementById('cleanList');
-  list.innerHTML = '';
-  state.clean[activeDay].forEach((item, idx) => {
-    const row = document.createElement('div');
-    row.className = 'clean-row' + (item.done ? ' checked' : '');
-    row.innerHTML = `
-      <div class="chk-box chk-clean ${item.done ? 'checked' : ''}" onclick="toggleClean(${idx})">✓</div>
-      <input class="inp-clean" value="${escapeHtml(item.text)}" onchange="updateCleanText(${idx}, this.value)">
-      <button class="btn-del" onclick="deleteClean(${idx})">✕</button>
-    `;
-    list.appendChild(row);
-  });
-}
-
-function toggleClean(idx) {
-  const item = state.clean[activeDay][idx];
-  item.done = !item.done;
-  state.dayCompleted[activeDay] = Math.max(0, (state.dayCompleted[activeDay] || 0) + (item.done ? 1 : -1));
-  saveData();
-  renderAll();
-}
-
-function updateCleanText(idx, val) {
-  state.clean[activeDay][idx].text = val.trim();
-  saveData();
-}
-
-function addClean() {
-  state.clean[activeDay].push({ text: 'Новое дело по дому', done: false });
-  saveData();
-  renderAll();
-}
-
-function deleteClean(idx) {
-  state.clean[activeDay].splice(idx, 1);
-  saveData();
-  renderAll();
-}
-
-// Планер времени
-function renderPlan() {
-  const list = document.getElementById('planList');
-  list.innerHTML = '';
-  state.plan[activeDay].sort((a, b) => (a.start || '').localeCompare(b.start || ''));
-  state.plan[activeDay].forEach((item, idx) => {
-    const row = document.createElement('div');
-    row.className = 'plan-row' + (item.done ? ' checked' : '');
-    row.innerHTML = `
-      <div class="chk-box chk-plan ${item.done ? 'checked' : ''}" onclick="togglePlan(${idx})">✓</div>
-      <div class="time-group">
-        <input type="time" class="inp-time" value="${item.start || '15:00'}" onchange="updatePlanTime(${idx}, 'start', this.value)">
-        <span>—</span>
-        <input type="time" class="inp-time" value="${item.end || '16:00'}" onchange="updatePlanTime(${idx}, 'end', this.value)">
-      </div>
-      <input class="inp-plan-title" value="${escapeHtml(item.title)}" placeholder="Чем планируешь заняться?" onchange="updatePlanTitle(${idx}, this.value)">
-      <button class="btn-del" onclick="deletePlan(${idx})">✕</button>
-    `;
-    list.appendChild(row);
-  });
-}
-
-function togglePlan(idx) {
-  const item = state.plan[activeDay][idx];
-  item.done = !item.done;
-  state.dayCompleted[activeDay] = Math.max(0, (state.dayCompleted[activeDay] || 0) + (item.done ? 1 : -1));
-  saveData();
-  renderAll();
-}
-
-function updatePlanTime(idx, field, val) {
-  state.plan[activeDay][idx][field] = val;
-  saveData();
-  renderPlan();
-}
-
-function updatePlanTitle(idx, val) {
-  state.plan[activeDay][idx].title = val.trim();
-  saveData();
-}
-
-function addPlan() {
-  state.plan[activeDay].push({ start: '18:00', end: '19:00', title: 'Новое занятие', done: false });
-  saveData();
-  renderPlan();
-}
-
-function deletePlan(idx) {
-  state.plan[activeDay].splice(idx, 1);
-  saveData();
-  renderPlan();
-}
-
-// Статистика и кружочки
-function renderStats() {
-  const activeTasksCount = Object.keys(state.subjectStore).length;
-  const totalSchool = state.schoolDoneCount + activeTasksCount;
-  const schoolPct = totalSchool === 0 ? 0 : Math.round((state.schoolDoneCount / totalSchool) * 100);
-
-  let cleanTotal = 0, cleanDone = 0;
-  state.clean.forEach(d => { cleanTotal += d.length; cleanDone += d.filter(x => x.done).length; });
-  const cleanPct = cleanTotal === 0 ? 0 : Math.round((cleanDone / cleanTotal) * 100);
-
-  setRing('ringSchool', 'pctSchool', schoolPct);
-  document.getElementById('subSchool').innerText = `${state.schoolDoneCount} закрыто • ${activeTasksCount} в работе`;
-
-  setRing('ringClean', 'pctClean', cleanPct);
-  document.getElementById('subClean').innerText = `${cleanDone} из ${cleanTotal} дел`;
-
-  const barsWrap = document.getElementById('weekBars');
-  barsWrap.innerHTML = '';
-  const maxVal = Math.max(5, ...state.dayCompleted);
-  SHORT_DAYS.forEach((lbl, i) => {
-    const val = state.dayCompleted[i] || 0;
-    const h = Math.round((val / maxVal) * 100);
-    const col = document.createElement('div');
-    col.className = 'bar-col';
-    col.innerHTML = `<div class="bar-fill" style="height:${Math.max(8, h)}%" title="Выполнено: ${val}"></div><div class="bar-lbl">${lbl}</div>`;
-    barsWrap.appendChild(col);
-  });
-
-  document.getElementById('weekBadge').innerText = `Неделя ${state.week}`;
-}
-
-function setRing(ringId, textId, pct) {
-  const circle = document.getElementById(ringId);
-  const circumference = 175.9;
-  circle.style.strokeDashoffset = circumference - (pct / 100) * circumference;
-  document.getElementById(textId).innerText = pct + '%';
-}
-
-// Колокольчик: Урок кончился
-function openBellModal(subjName) {
-  const k = normSubj(subjName);
-  if (!k) { alert('Сначала напиши название предмета!'); return; }
-  bellTargetSubj = subjName;
-  document.getElementById('bellSubjTitle').innerText = subjName;
-  document.getElementById('bellHwText').value = (state.subjectStore[k] && state.subjectStore[k].hw) || '';
-  document.getElementById('bellPhotoInput').value = '';
-  document.getElementById('bellModal').classList.add('open');
-}
-
-async function saveBellHw() {
-  const k = normSubj(bellTargetSubj);
-  const text = document.getElementById('bellHwText').value.trim();
-  const fileInput = document.getElementById('bellPhotoInput');
-
-  if (!state.subjectStore[k]) state.subjectStore[k] = { hw: '', photo: '' };
-  if (text) state.subjectStore[k].hw = text;
-
-  if (fileInput.files && fileInput.files[0]) {
-    const dataUrl = await processImageFile(fileInput.files[0]);
-    state.subjectStore[k].photo = dataUrl;
-  }
-
-  if (!state.subjectStore[k].hw && !state.subjectStore[k].photo) {
-    delete state.subjectStore[k];
-  }
-
-  closeModal('bellModal');
-  saveData();
-  renderAll();
-}
-
-// Фото и ИИ
-function triggerRowPhoto(idx) {
-  const k = normSubj(state.schedule[activeDay][idx].subj);
-  if (!k) { alert('Сначала впиши название предмета!'); return; }
-  rowPhotoTargetKey = k;
-  document.getElementById('hiddenRowPhotoInput').click();
-}
-
-document.getElementById('hiddenRowPhotoInput').addEventListener('change', async function() {
-  if (!this.files || !this.files[0] || !rowPhotoTargetKey) return;
-  const url = await processImageFile(this.files[0]);
-  if (!state.subjectStore[rowPhotoTargetKey]) state.subjectStore[rowPhotoTargetKey] = { hw: '', photo: '' };
-  state.subjectStore[rowPhotoTargetKey].photo = url;
-  this.value = '';
-  saveData();
-  renderAll();
-});
-
-async function processImageFile(file) {
-  const compressedDataUrl = await compressImage(file, 900, 0.72);
-  const imgbbKey = localStorage.getItem('treker7_imgbb_key');
-  if (imgbbKey) {
+  // Telegram WebApp expand
+  if (window.Telegram && window.Telegram.WebApp) {
     try {
-      document.getElementById('syncStatus').innerText = '⏳ Загружаю фото в облако...';
-      const base64 = compressedDataUrl.split(',')[1];
-      const formData = new FormData();
-      formData.append('image', base64);
-      const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(imgbbKey)}`, { method: 'POST', body: formData });
-      const json = await res.json();
-      if (json && json.data && json.data.url) {
-        return json.data.url;
-      }
-    } catch (e) { console.error(e); }
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    } catch (e) {}
   }
-  return compressedDataUrl;
-}
 
-function compressImage(file, maxW, quality) {
-  return new Promise(resolve => {
+  function normSubj(s) {
+    return (s || '').trim().toLowerCase().replace(/ё/g, 'е');
+  }
+
+  function defaultData() {
+    const defaultLessons = [
+      ['Алгебра', 'Геометрия', 'Русский язык', 'История', 'Физика', 'Физкультура'],
+      ['Русский язык', 'Литература', 'Английский язык', 'Биология', 'География', 'Информатика'],
+      ['Алгебра', 'Физика', 'Русский язык', 'Обществознание', 'Английский язык', 'Технология'],
+      ['Геометрия', 'История', 'Литература', 'Биология', 'География', 'Физкультура'],
+      ['Алгебра', 'Русский язык', 'Английский язык', 'Информатика', 'ИЗО / Музыка', 'Классный час']
+    ];
+    const defaultClean = [
+      'Заправить кровать утром',
+      'Убрать вещи со стола и стула',
+      'Вынести кружки и посуду на кухню',
+      'Проветрить комнату перед сном'
+    ];
+    return {
+      week: 1,
+      activeDay: 0,
+      dark: false,
+      subjectHw: {},     // { normSubject: { text: '', photo: '' } }
+      nextWeekBuffer: {},// { normSubject: { text: '', photo: '' } }
+      days: DAYS.map((_, dIdx) => ({
+        lessons: defaultLessons[dIdx].map(name => ({ name, room: '', done: false })),
+        clean: defaultClean.map(name => ({ name, done: false })),
+        plan: [
+          { start: '15:00', end: '15:30', title: 'Быстрая уборка и отдых', done: false },
+          { start: '16:00', end: '17:30', title: 'Домашнее задание', done: false }
+        ]
+      }))
+    };
+  }
+
+  let state = loadState();
+  let cloudCfg = loadCfg();
+  let currentPhotoTarget = null; // { type: 'lesson'|'bell', dayIdx, lessonIdx }
+  let bellTarget = null; // { dayIdx, lessonIdx, subjName, tempPhoto }
+  let syncTimer = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!parsed.subjectHw) parsed.subjectHw = {};
+        if (!parsed.nextWeekBuffer) parsed.nextWeekBuffer = {};
+        parsed.days.forEach(d => {
+          if (!d.plan) d.plan = [];
+          d.lessons.forEach(l => {
+            if (l.room === undefined) l.room = '';
+            // Migrate legacy inline hw if present
+            if (l.hw && !parsed.subjectHw[normSubj(l.name)]) {
+              parsed.subjectHw[normSubj(l.name)] = { text: l.hw, photo: l.photo || '' };
+            }
+          });
+        });
+        return parsed;
+      }
+    } catch (e) {}
+    return defaultData();
+  }
+
+  function loadCfg() {
+    try {
+      return JSON.parse(localStorage.getItem(CFG_KEY)) || { jsonKey: '', jsonBin: '', imgKey: '' };
+    } catch (e) {
+      return { jsonKey: '', jsonBin: '', imgKey: '' };
+    }
+  }
+
+  function saveState(skipCloud = false) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (!skipCloud && cloudCfg.jsonKey) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(pushToCloud, 900);
+    }
+  }
+
+  // Find the first occurrence of subject from (startDay, startIdx) forward
+  function findFirstSubjectOccurrence(subjNorm, startDay = 0, startIdx = 0) {
+    if (!subjNorm) return null;
+    for (let d = startDay; d < 5; d++) {
+      const lessons = state.days[d].lessons;
+      const from = (d === startDay) ? startIdx : 0;
+      for (let i = from; i < lessons.length; i++) {
+        if (normSubj(lessons[i].name) === subjNorm) {
+          return { dayIdx: d, lessonIdx: i };
+        }
+      }
+    }
+    return null;
+  }
+
+  function render() {
+    document.body.classList.toggle('dark', !!state.dark);
+    document.getElementById('weekLabel').textContent = `Неделя ${state.week}`;
+    document.getElementById('syncDot').classList.toggle('ok', !!(cloudCfg.jsonKey && cloudCfg.jsonBin));
+
+    renderTabs();
+    renderDashboard();
+    renderDayContent();
+  }
+
+  function renderTabs() {
+    const wrap = document.getElementById('dayTabs');
+    wrap.innerHTML = '';
+    DAYS.forEach((d, idx) => {
+      const dayObj = state.days[idx];
+      const total = dayObj.lessons.length + dayObj.clean.length;
+      const done = dayObj.lessons.filter(x => x.done).length + dayObj.clean.filter(x => x.done).length;
+      const btn = document.createElement('div');
+      btn.className = 'tab' + (state.activeDay === idx ? ' active' : '');
+      btn.innerHTML = `${d}<span class="tab-sub">${done}/${total}</span>`;
+      btn.onclick = () => { state.activeDay = idx; saveState(true); render(); };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderDashboard() {
+    let sTotal = 0, sDone = 0, cTotal = 0, cDone = 0;
+    const dayPcts = [];
+
+    state.days.forEach(d => {
+      const ds = d.lessons.length, dsd = d.lessons.filter(x => x.done).length;
+      const dc = d.clean.length, dcd = d.clean.filter(x => x.done).length;
+      const dp = d.plan.length, dpd = d.plan.filter(x => x.done).length;
+      sTotal += ds; sDone += dsd;
+      cTotal += dc; cDone += dcd;
+      const allT = ds + dc + dp;
+      const allD = dsd + dcd + dpd;
+      dayPcts.push(allT ? Math.round((allD / allT) * 100) : 0);
+    });
+
+    const sp = sTotal ? Math.round((sDone / sTotal) * 100) : 0;
+    const cp = cTotal ? Math.round((cDone / cTotal) * 100) : 0;
+    const circ = 201;
+
+    document.getElementById('pctSchool').textContent = sp + '%';
+    document.getElementById('ringSchool').style.strokeDashoffset = circ - (circ * sp) / 100;
+
+    document.getElementById('pctClean').textContent = cp + '%';
+    document.getElementById('ringClean').style.strokeDashoffset = circ - (circ * cp) / 100;
+
+    const barsWrap = document.getElementById('weekBars');
+    barsWrap.innerHTML = '';
+    dayPcts.forEach((p, idx) => {
+      const col = document.createElement('div');
+      col.className = 'bar-col';
+      col.innerHTML = `<div class="bar-fill" style="height:${Math.max(6, p)}%"></div><div class="bar-day">${DAYS[idx]}</div>`;
+      barsWrap.appendChild(col);
+    });
+  }
+
+  function renderDayContent() {
+    const dIdx = state.activeDay;
+    const dayObj = state.days[dIdx];
+
+    // Map each subject to its FIRST appearance in the week so HW sticks to the nearest upcoming class
+    const firstSlotMap = {};
+    for (let d = 0; d < 5; d++) {
+      state.days[d].lessons.forEach((l, i) => {
+        const key = normSubj(l.name);
+        if (key && !firstSlotMap[key]) {
+          firstSlotMap[key] = `${d}_${i}`;
+        }
+      });
+    }
+
+    // Lessons
+    const lWrap = document.getElementById('lessonList');
+    lWrap.innerHTML = '';
+    dayObj.lessons.forEach((lesson, lIdx) => {
+      const key = normSubj(lesson.name);
+      const isPrimarySlot = firstSlotMap[key] === `${dIdx}_${lIdx}`;
+      const hwData = (isPrimarySlot && state.subjectHw[key]) ? state.subjectHw[key] : { text: '', photo: '' };
+
+      const item = document.createElement('div');
+      item.className = 'lesson-item' + (lesson.done ? ' done' : '');
+
+      const top = document.createElement('div');
+      top.className = 'lesson-top';
+
+      const chk = document.createElement('div');
+      chk.className = 'chk' + (lesson.done ? ' checked-school' : '');
+      chk.textContent = '✓';
+      chk.onclick = () => toggleLessonDone(dIdx, lIdx);
+
+      const inpName = document.createElement('input');
+      inpName.className = 'inp-subject';
+      inpName.value = lesson.name;
+      inpName.placeholder = 'Название урока';
+      inpName.onchange = (e) => {
+        lesson.name = e.target.value;
+        saveState();
+        render();
+      };
+
+      const inpRoom = document.createElement('input');
+      inpRoom.className = 'inp-room';
+      inpRoom.value = lesson.room || '';
+      inpRoom.placeholder = 'Каб.';
+      inpRoom.title = 'Номер кабинета';
+      inpRoom.onchange = (e) => {
+        lesson.room = e.target.value;
+        saveState();
+      };
+
+      const btnBell = document.createElement('button');
+      btnBell.className = 'btn-bell';
+      btnBell.textContent = '🔔';
+      btnBell.title = 'Урок закончился — записать ДЗ на следующий урок';
+      btnBell.onclick = () => openBellModal(dIdx, lIdx);
+
+      const btnDel = document.createElement('button');
+      btnDel.className = 'btn-del';
+      btnDel.textContent = '✕';
+      btnDel.onclick = () => {
+        dayObj.lessons.splice(lIdx, 1);
+        saveState();
+        render();
+      };
+
+      top.append(chk, inpName, inpRoom, btnBell, btnDel);
+
+      const bottom = document.createElement('div');
+      bottom.className = 'lesson-bottom';
+
+      const inpHw = document.createElement('input');
+      inpHw.className = 'inp-hw';
+      inpHw.value = hwData.text || '';
+      inpHw.placeholder = 'Домашнее задание по предмету...';
+      inpHw.onchange = (e) => {
+        const k = normSubj(lesson.name);
+        if (!k) return;
+        if (!state.subjectHw[k]) state.subjectHw[k] = { text: '', photo: '' };
+        state.subjectHw[k].text = e.target.value;
+        saveState();
+        render();
+      };
+
+      const btnPhoto = document.createElement('button');
+      btnPhoto.className = 'btn-photo' + (hwData.photo ? ' has-photo' : '');
+      btnPhoto.textContent = hwData.photo ? '🖼 Фото' : '📷';
+      btnPhoto.title = hwData.photo ? 'Открыть фото ДЗ' : 'Прикрепить фото ДЗ';
+      btnPhoto.onclick = () => {
+        if (hwData.photo) {
+          openPhotoViewer(dIdx, lIdx);
+        } else {
+          currentPhotoTarget = { type: 'lesson', dayIdx: dIdx, lessonIdx: lIdx };
+          document.getElementById('photoInput').click();
+        }
+      };
+
+      const btnAi = document.createElement('button');
+      btnAi.className = 'btn-ai';
+      btnAi.textContent = '✨ Решить';
+      btnAi.onclick = () => solveWithGoogleAI(lesson.name, hwData);
+
+      bottom.append(inpHw, btnPhoto, btnAi);
+      item.append(top, bottom);
+      lWrap.appendChild(item);
+    });
+
+    // Cleaning
+    const cWrap = document.getElementById('cleanList');
+    cWrap.innerHTML = '';
+    dayObj.clean.forEach((cItem, cIdx) => {
+      const row = document.createElement('div');
+      row.className = 'clean-item' + (cItem.done ? ' done' : '');
+
+      const chk = document.createElement('div');
+      chk.className = 'chk' + (cItem.done ? ' checked-clean' : '');
+      chk.textContent = '✓';
+      chk.onclick = () => {
+        cItem.done = !cItem.done;
+        saveState();
+        render();
+      };
+
+      const inp = document.createElement('input');
+      inp.className = 'inp-subject';
+      inp.value = cItem.name;
+      inp.onchange = (e) => { cItem.name = e.target.value; saveState(); };
+
+      const del = document.createElement('button');
+      del.className = 'btn-del';
+      del.textContent = '✕';
+      del.onclick = () => { dayObj.clean.splice(cIdx, 1); saveState(); render(); };
+
+      row.append(chk, inp, del);
+      cWrap.appendChild(row);
+    });
+
+    // Time Planner
+    const pWrap = document.getElementById('planList');
+    pWrap.innerHTML = '';
+    dayObj.plan.sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+    dayObj.plan.forEach((pItem, pIdx) => {
+      const row = document.createElement('div');
+      row.className = 'plan-item' + (pItem.done ? ' done' : '');
+
+      const chk = document.createElement('div');
+      chk.className = 'chk' + (pItem.done ? ' checked-plan' : '');
+      chk.textContent = '✓';
+      chk.onclick = () => {
+        pItem.done = !pItem.done;
+        saveState();
+        render();
+      };
+
+      const timeRange = document.createElement('div');
+      timeRange.className = 'time-range';
+
+      const tStart = document.createElement('input');
+      tStart.type = 'time';
+      tStart.className = 'inp-time';
+      tStart.value = pItem.start || '15:00';
+      tStart.onchange = (e) => { pItem.start = e.target.value; saveState(); render(); };
+
+      const sep = document.createElement('span');
+      sep.className = 'time-sep';
+      sep.textContent = '—';
+
+      const tEnd = document.createElement('input');
+      tEnd.type = 'time';
+      tEnd.className = 'inp-time';
+      tEnd.value = pItem.end || '16:00';
+      tEnd.onchange = (e) => { pItem.end = e.target.value; saveState(); };
+
+      timeRange.append(tStart, sep, tEnd);
+
+      const titleInp = document.createElement('input');
+      titleInp.className = 'inp-plan-title';
+      titleInp.value = pItem.title;
+      titleInp.placeholder = 'Чем займёшься?';
+      titleInp.onchange = (e) => { pItem.title = e.target.value; saveState(); };
+
+      const del = document.createElement('button');
+      del.className = 'btn-del';
+      del.textContent = '✕';
+      del.onclick = () => { dayObj.plan.splice(pIdx, 1); saveState(); render(); };
+
+      row.append(chk, timeRange, titleInp, del);
+      pWrap.appendChild(row);
+    });
+  }
+
+  function toggleLessonDone(dIdx, lIdx) {
+    const lesson = state.days[dIdx].lessons[lIdx];
+    lesson.done = !lesson.done;
+    if (lesson.done) {
+      const k = normSubj(lesson.name);
+      if (k && state.subjectHw[k]) {
+        delete state.subjectHw[k];
+      }
+    }
+    saveState();
+    render();
+  }
+
+  function addLesson() {
+    state.days[state.activeDay].lessons.push({ name: 'Новый урок', room: '', done: false });
+    saveState();
+    render();
+  }
+
+  function addClean() {
+    state.days[state.activeDay].clean.push({ name: 'Новое дело', done: false });
+    saveState();
+    render();
+  }
+
+  function addPlan() {
+    state.days[state.activeDay].plan.push({ start: '18:00', end: '19:00', title: 'Новое занятие', done: false });
+    saveState();
+    render();
+  }
+
+  // Bell Modal Logic
+  function openBellModal(dIdx, lIdx) {
+    const lesson = state.days[dIdx].lessons[lIdx];
+    bellTarget = { dayIdx: dIdx, lessonIdx: lIdx, subjName: lesson.name, tempPhoto: '' };
+    document.getElementById('bellSubjectTitle').textContent = lesson.name || 'Предмет';
+    document.getElementById('bellHwInput').value = '';
+    document.getElementById('bellPhotoStatus').textContent = '';
+    document.getElementById('bellModal').classList.add('open');
+  }
+
+  function triggerBellPhoto() {
+    currentPhotoTarget = { type: 'bell' };
+    document.getElementById('photoInput').click();
+  }
+
+  function saveBellHw() {
+    if (!bellTarget) return;
+    const text = document.getElementById('bellHwInput').value.trim();
+    const photo = bellTarget.tempPhoto || '';
+    const key = normSubj(bellTarget.subjName);
+
+    if (key && (text || photo)) {
+      // Check if there is a next lesson of this subject later in the current week
+      const nextOcc = findFirstSubjectOccurrence(key, bellTarget.dayIdx, bellTarget.lessonIdx + 1);
+      if (nextOcc) {
+        // Make sure earlier occurrences on the week are marked done or cleared so primary slot becomes nextOcc
+        for (let d = 0; d <= bellTarget.dayIdx; d++) {
+          const limit = (d === bellTarget.dayIdx) ? bellTarget.lessonIdx : state.days[d].lessons.length - 1;
+          for (let i = 0; i <= limit; i++) {
+            if (normSubj(state.days[d].lessons[i].name) === key) {
+              state.days[d].lessons[i].done = true;
+            }
+          }
+        }
+        state.days[nextOcc.dayIdx].lessons[nextOcc.lessonIdx].done = false;
+        const prev = state.subjectHw[key] || { text: '', photo: '' };
+        state.subjectHw[key] = {
+          text: prev.text && text ? `${prev.text}; ${text}` : (text || prev.text),
+          photo: photo || prev.photo
+        };
+      } else {
+        // No more lessons of this subject this week -> put into buffer for next week
+        state.days[bellTarget.dayIdx].lessons[bellTarget.lessonIdx].done = true;
+        delete state.subjectHw[key];
+        const prevBuf = state.nextWeekBuffer[key] || { text: '', photo: '' };
+        state.nextWeekBuffer[key] = {
+          text: prevBuf.text && text ? `${prevBuf.text}; ${text}` : (text || prevBuf.text),
+          photo: photo || prevBuf.photo
+        };
+      }
+    }
+
+    closeModal('bellModal');
+    saveState();
+    render();
+  }
+
+  // Photo Handling & Compression
+  function handlePhotoSelected(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+
     const reader = new FileReader();
-    reader.onload = e => {
+    reader.onload = (e) => {
       const img = new Image();
-      img.onload = () => {
+      img.onload = async () => {
         const canvas = document.createElement('canvas');
+        const maxSide = 900;
         let w = img.width, h = img.height;
-        if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+        if (w > maxSide || h > maxSide) {
+          if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
         canvas.width = w; canvas.height = h;
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', quality));
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+        let finalUrl = compressedDataUrl;
+        if (cloudCfg.imgKey) {
+          try {
+            const base64Only = compressedDataUrl.split(',')[1];
+            const form = new FormData();
+            form.append('image', base64Only);
+            const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(cloudCfg.imgKey)}`, {
+              method: 'POST', body: form
+            });
+            const json = await res.json();
+            if (json && json.data && json.data.url) finalUrl = json.data.url;
+          } catch (err) {}
+        }
+
+        if (currentPhotoTarget && currentPhotoTarget.type === 'bell' && bellTarget) {
+          bellTarget.tempPhoto = finalUrl;
+          document.getElementById('bellPhotoStatus').textContent = '✅ Фото прикреплено';
+        } else if (currentPhotoTarget && currentPhotoTarget.type === 'lesson') {
+          const { dayIdx, lessonIdx } = currentPhotoTarget;
+          const k = normSubj(state.days[dayIdx].lessons[lessonIdx].name);
+          if (k) {
+            if (!state.subjectHw[k]) state.subjectHw[k] = { text: '', photo: '' };
+            state.subjectHw[k].photo = finalUrl;
+            saveState();
+            render();
+            if (document.getElementById('photoModal').classList.contains('open')) {
+              document.getElementById('modalPhotoImg').src = finalUrl;
+            }
+          }
+        }
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
-  });
-}
-
-function openPhotoModal(subjKey) {
-  activePhotoKey = subjKey;
-  const entry = state.subjectStore[subjKey];
-  if (!entry || !entry.photo) return;
-  document.getElementById('photoSubjTitle').innerText = subjKey.toUpperCase();
-  document.getElementById('photoPreviewImg').src = entry.photo;
-  document.getElementById('photoModal').classList.add('open');
-}
-
-function deleteCurrentPhoto() {
-  if (activePhotoKey && state.subjectStore[activePhotoKey]) {
-    state.subjectStore[activePhotoKey].photo = '';
-    if (!state.subjectStore[activePhotoKey].hw) delete state.subjectStore[activePhotoKey];
-    saveData();
-    renderAll();
-  }
-  closeModal('photoModal');
-}
-
-async function copyPhotoToClipboard() {
-  try {
-    const img = document.getElementById('photoPreviewImg');
-    const res = await fetch(img.src);
-    const blob = await res.blob();
-    await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
-    alert('Фото скопировано! Теперь нажми «Решить в Google ИИ» и вставь картинку.');
-  } catch (e) {
-    alert('Не удалось скопировать автоматически — зажми картинку пальцем или правой кнопкой мыши и выбери «Копировать».');
-  }
-}
-
-function openGoogleLens() {
-  window.open('https://www.google.com/?udm=50', '_blank');
-}
-
-function solveWithAi(idx) {
-  const subj = state.schedule[activeDay][idx].subj;
-  const k = normSubj(subj);
-  const entry = k ? state.subjectStore[k] : null;
-  if (entry && entry.photo && !entry.hw) {
-    openPhotoModal(k);
-    return;
-  }
-  const hw = (entry && entry.hw) || '';
-  const query = encodeURIComponent(`Реши подробно с объяснением (7 класс, ${subj}): ${hw}`);
-  window.open(`https://www.google.com/search?udm=50&q=${query}`, '_blank');
-}
-
-// Следующая неделя
-function nextWeek() {
-  if (!confirm('Перейти на следующую неделю? Расписание, кабинеты и невыполненные ДЗ по предметам сохранятся, а галочки уборки и планера сбросятся.')) return;
-  state.week += 1;
-  state.schoolDoneCount = 0;
-  state.dayCompleted = [0, 0, 0, 0, 0];
-  state.clean.forEach(d => d.forEach(item => item.done = false));
-  state.plan.forEach(d => d.forEach(item => item.done = false));
-  saveData();
-  renderAll();
-}
-
-// Итоги недели
-function openWrapped() {
-  let cleanTotal = 0, cleanDone = 0, planDone = 0;
-  state.clean.forEach(d => { cleanTotal += d.length; cleanDone += d.filter(x => x.done).length; });
-  state.plan.forEach(d => { planDone += d.filter(x => x.done).length; });
-  const cleanPct = cleanTotal ? Math.round((cleanDone / cleanTotal) * 100) : 0;
-
-  let bestIdx = 0;
-  state.dayCompleted.forEach((v, i) => { if (v > state.dayCompleted[bestIdx]) bestIdx = i; });
-
-  document.getElementById('wrapTitle').innerText = `Неделя ${state.week}`;
-  document.getElementById('wrapSchoolDone').innerText = state.schoolDoneCount;
-  document.getElementById('wrapCleanPct').innerText = cleanPct + '%';
-  document.getElementById('wrapPlanDone').innerText = planDone;
-  document.getElementById('wrapBestDay').innerText = DAYS[bestIdx];
-
-  const totalScore = state.schoolDoneCount + cleanDone + planDone;
-  document.getElementById('wrapVerdict').innerText =
-    totalScore >= 20 ? '🔥 Легендарная продуктивность! Так держать!' :
-    totalScore >= 10 ? '💪 Отличный темп, ты уверенно идёшь вперёд!' :
-    '🚀 Неделя в самом разгаре — закрывай задачи и забирай прогресс!';
-
-  document.getElementById('wrappedModal').classList.add('open');
-}
-
-// Облако JSONBin
-function openCloudModal() {
-  document.getElementById('cfgMasterKey').value = localStorage.getItem('treker7_jsonbin_key') || '';
-  document.getElementById('cfgBinId').value = localStorage.getItem('treker7_jsonbin_id') || '';
-  document.getElementById('cfgImgbbKey').value = localStorage.getItem('treker7_imgbb_key') || '';
-  document.getElementById('cloudModal').classList.add('open');
-}
-
-async function saveCloudConfig() {
-  const key = document.getElementById('cfgMasterKey').value.trim();
-  const binId = document.getElementById('cfgBinId').value.trim();
-  const imgbb = document.getElementById('cfgImgbbKey').value.trim();
-
-  if (imgbb) localStorage.setItem('treker7_imgbb_key', imgbb);
-  else localStorage.removeItem('treker7_imgbb_key');
-
-  if (!key) {
-    localStorage.removeItem('treker7_jsonbin_key');
-    localStorage.removeItem('treker7_jsonbin_id');
-    document.getElementById('syncStatus').innerText = '💾 Только локальное сохранение';
-    closeModal('cloudModal');
-    return;
   }
 
-  localStorage.setItem('treker7_jsonbin_key', key);
-  if (binId) {
-    localStorage.setItem('treker7_jsonbin_id', binId);
-    await pullFromCloud();
-  } else {
-    await createNewBin(key);
+  function openPhotoViewer(dIdx, lIdx) {
+    const k = normSubj(state.days[dIdx].lessons[lIdx].name);
+    const hw = state.subjectHw[k];
+    if (!hw || !hw.photo) return;
+    currentPhotoTarget = { type: 'lesson', dayIdx: dIdx, lessonIdx: lIdx };
+    document.getElementById('modalPhotoImg').src = hw.photo;
+    document.getElementById('photoModal').classList.add('open');
   }
-  closeModal('cloudModal');
-}
 
-async function createNewBin(key) {
-  try {
-    document.getElementById('syncStatus').innerText = '⏳ Создаю облако...';
-    const res = await fetch('https://api.jsonbin.io/v3/b', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Master-Key': key, 'X-Bin-Name': 'treker7_data' },
-      body: JSON.stringify(state)
-    });
-    const json = await res.json();
-    if (json && json.metadata && json.metadata.id) {
-      localStorage.setItem('treker7_jsonbin_id', json.metadata.id);
-      document.getElementById('cfgBinId').value = json.metadata.id;
-      document.getElementById('syncStatus').innerText = '☁️ Облако подключено';
-      alert('Облако создано! Твой Bin ID: ' + json.metadata.id + ' (введи его на втором устройстве).');
+  function replaceCurrentPhoto() {
+    document.getElementById('photoInput').click();
+  }
+
+  function deleteCurrentPhoto() {
+    if (!currentPhotoTarget || currentPhotoTarget.type !== 'lesson') return;
+    const { dayIdx, lessonIdx } = currentPhotoTarget;
+    const k = normSubj(state.days[dayIdx].lessons[lessonIdx].name);
+    if (k && state.subjectHw[k]) {
+      state.subjectHw[k].photo = '';
+      saveState();
+      render();
     }
-  } catch (e) {
-    document.getElementById('syncStatus').innerText = '⚠️ Ошибка подключения к облаку';
+    closeModal('photoModal');
   }
-}
 
-async function pullFromCloud() {
-  const key = localStorage.getItem('treker7_jsonbin_key');
-  const binId = localStorage.getItem('treker7_jsonbin_id');
-  if (!key || !binId) return;
-  try {
-    document.getElementById('syncStatus').innerText = '⏳ Загрузка из облака...';
-    const res = await fetch(`https://api.jsonbin.io/v3/b/${binId}/latest`, {
-      headers: { 'X-Master-Key': key }
-    });
-    const json = await res.json();
-    if (json && json.record) {
-      state = json.record;
-      if (!state.subjectStore) state.subjectStore = {};
-      if (!state.plan) state.plan = JSON.parse(JSON.stringify(DEFAULT_DATA.plan));
-      saveData(true);
-      renderAll();
-      document.getElementById('syncStatus').innerText = '☁️ Синхронизировано';
-    }
-  } catch (e) {
-    document.getElementById('syncStatus').innerText = '⚠️ Ошибка синхронизации';
-  }
-}
-
-function triggerCloudPush() {
-  const key = localStorage.getItem('treker7_jsonbin_key');
-  const binId = localStorage.getItem('treker7_jsonbin_id');
-  if (!key || !binId) return;
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(async () => {
+  async function copyPhotoAndOpenLens() {
+    const src = document.getElementById('modalPhotoImg').src;
     try {
-      await fetch(`https://api.jsonbin.io/v3/b/${binId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'X-Master-Key': key },
-        body: JSON.stringify(state)
-      });
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      document.getElementById('syncStatus').innerText = `☁️ Синхронизировано в ${now}`;
+      const res = await fetch(src);
+      const blob = await res.blob();
+      await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+      alert('Фото скопировано! В открывшемся окне Google нажми Ctrl+V (или Вставить) в строку поиска.');
     } catch (e) {
-      document.getElementById('syncStatus').innerText = '⚠️ Ошибка отправки в облако';
+      alert('Откроется Google Lens — загрузи туда фото задания.');
     }
-  }, 800);
-}
-
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-function toggleTheme() {
-  document.body.classList.toggle('dark');
-  localStorage.setItem('treker7_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
-}
-function escapeHtml(str) {
-  return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function renderAll() {
-  renderTabs();
-  renderLessons();
-  renderClean();
-  renderPlan();
-  renderStats();
-}
-
-// Инициализация Telegram WebApp и темы
-if (window.Telegram && window.Telegram.WebApp) {
-  const tg = window.Telegram.WebApp;
-  tg.ready();
-  tg.expand();
-  if (tg.colorScheme === 'dark' && !localStorage.getItem('treker7_theme')) {
-    document.body.classList.add('dark');
+    window.open('https://lens.google.com/', '_blank');
   }
-}
-if (localStorage.getItem('treker7_theme') === 'dark') document.body.classList.add('dark');
 
-renderAll();
-pullFromCloud();
+  function solveWithGoogleAI(subjectName, hwData) {
+    if (hwData && hwData.photo && !hwData.text) {
+      window.open('https://lens.google.com/', '_blank');
+      return;
+    }
+    const query = `Реши подробно задание для 7 класса по предмету ${subjectName}: ${hwData.text || ''}`;
+    window.open(`https://www.google.com/search?udm=50&q=${encodeURIComponent(query)}`, '_blank');
+  }
+
+  function nextWeek() {
+    if (!confirm('Перейти на следующую неделю? Расписание, кабинеты, уборка и планер времени сохранятся, а старые галочки сбросятся.')) return;
+    state.week += 1;
+    state.activeDay = 0;
+
+    // Move buffered next-week HWs into active subjectHw
+    Object.keys(state.nextWeekBuffer).forEach(k => {
+      state.subjectHw[k] = state.nextWeekBuffer[k];
+    });
+    state.nextWeekBuffer = {};
+
+    state.days.forEach(d => {
+      d.lessons.forEach(l => l.done = false);
+      d.clean.forEach(c => c.done = false);
+      d.plan.forEach(p => p.done = false);
+    });
+    saveState();
+    render();
+  }
+
+  function toggleTheme() {
+    state.dark = !state.dark;
+    saveState(true);
+    render();
+  }
+
+  function openWrapped() {
+    let sDone = 0, sTot = 0, cDone = 0, cTot = 0, bestDay = 'Пн', bestScore = -1;
+    state.days.forEach((d, i) => {
+      const sd = d.lessons.filter(x => x.done).length;
+      const cd = d.clean.filter(x => x.done).length;
+      sDone += sd; sTot += d.lessons.length;
+      cDone += cd; cTot += d.clean.length;
+      if (sd + cd > bestScore) { bestScore = sd + cd; bestDay = DAY_FULL[i]; }
+    });
+    const totalPct = (sTot + cTot) ? Math.round(((sDone + cDone) / (sTot + cTot)) * 100) : 0;
+    document.getElementById('wrappedContent').innerHTML = `
+      <div>Неделя №${state.week} • Общий результат</div>
+      <div class="wrapped-stat">${totalPct}% выполнено 🔥</div>
+      <div>📚 Уроков закрыто: <b>${sDone} из ${sTot}</b></div>
+      <div>🧹 Дел по уборке: <b>${cDone} из ${cTot}</b></div>
+      <div>🏆 Самый продуктивный день: <b>${bestDay}</b></div>
+    `;
+    document.getElementById('wrappedModal').classList.add('open');
+  }
+
+  // Cloud Sync (JSONBin)
+  function openCloudModal() {
+    document.getElementById('cfgJsonKey').value = cloudCfg.jsonKey || '';
+    document.getElementById('cfgJsonBin').value = cloudCfg.jsonBin || '';
+    document.getElementById('cfgImgKey').value = cloudCfg.imgKey || '';
+    document.getElementById('cloudModal').classList.add('open');
+  }
+
+  async function saveCloudConfig() {
+    cloudCfg.jsonKey = document.getElementById('cfgJsonKey').value.trim();
+    cloudCfg.jsonBin = document.getElementById('cfgJsonBin').value.trim();
+    cloudCfg.imgKey = document.getElementById('cfgImgKey').value.trim();
+    localStorage.setItem(CFG_KEY, JSON.stringify(cloudCfg));
+
+    if (cloudCfg.jsonKey) {
+      if (cloudCfg.jsonBin) {
+        await pullFromCloud();
+      } else {
+        await pushToCloud();
+        document.getElementById('cfgJsonBin').value = cloudCfg.jsonBin;
+      }
+    }
+    render();
+    closeModal('cloudModal');
+  }
+
+  async function pushToCloud() {
+    if (!cloudCfg.jsonKey) return;
+    try {
+      if (!cloudCfg.jsonBin) {
+        const res = await fetch('https://api.jsonbin.io/v3/b', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': cloudCfg.jsonKey,
+            'X-Bin-Name': 'treker_7klass'
+          },
+          body: JSON.stringify(state)
+        });
+        const data = await res.json();
+        if (data && data.metadata && data.metadata.id) {
+          cloudCfg.jsonBin = data.metadata.id;
+          localStorage.setItem(CFG_KEY, JSON.stringify(cloudCfg));
+          document.getElementById('syncDot').classList.add('ok');
+        }
+      } else {
+        await fetch(`https://api.jsonbin.io/v3/b/${cloudCfg.jsonBin}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': cloudCfg.jsonKey
+          },
+          body: JSON.stringify(state)
+        });
+        document.getElementById('syncDot').classList.add('ok');
+      }
+    } catch (e) {}
+  }
+
+  async function pullFromCloud() {
+    if (!cloudCfg.jsonKey || !cloudCfg.jsonBin) return;
+    try {
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${cloudCfg.jsonBin}/latest`, {
+        headers: { 'X-Master-Key': cloudCfg.jsonKey }
+      });
+      const data = await res.json();
+      if (data && data.record && data.record.days) {
+        state = data.record;
+        saveState(true);
+        render();
+      }
+    } catch (e) {}
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // Initial render + background pull if cloud configured
+  render();
+  if (cloudCfg.jsonKey && cloudCfg.jsonBin) {
+    pullFromCloud();
+  }
 </script>
 </body>
 </html>
